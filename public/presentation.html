@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جمعية بُنية - عرض تقديمي فاخر</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;600;700;800;900&family=Tajawal:wght@200;300;400;500;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            /* Colors from Logo */
+            --primary-blue: #1D5FE4;
+            --dark-navy: #0A1628;
+            --teal-accent: #1BBF9B;
+            --luxury-gold: #D4AF37;
+            --pure-white: #FFFFFF;
+            --off-white: #F8F9FA;
+            --light-gray: #E8E8E8;
+            --charcoal: #2C3E50;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--dark-navy);
+            color: var(--pure-white);
+            overflow: hidden;
+            cursor: none;
+        }
+
+        /* Luxury Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 50px;
+            height: 50px;
+            border: 2px solid var(--teal-accent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10000;
+            transition: all 0.15s ease;
+            mix-blend-mode: difference;
+            backdrop-filter: blur(5px);
+        }
+
+        .cursor-dot {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--teal-accent));
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 10001;
+            box-shadow: 0 0 20px var(--teal-accent);
+        }
+
+        /* Main Container */
+        .presentation {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Animated Luxury Background */
+        .luxury-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, #000000 0%, #0A1628 50%, #000814 100%);
+            z-index: 0;
+        }
+
+        /* Geometric Patterns */
+        .pattern-overlay {
+            position: absolute;
+            inset: 0;
+            opacity: 0.03;
+            background-image: 
+                repeating-linear-gradient(0deg, transparent, transparent 2px, var(--pure-white) 2px, var(--pure-white) 4px),
+                repeating-linear-gradient(90deg, transparent, transparent 2px, var(--pure-white) 2px, var(--pure-white) 4px);
+            background-size: 100px 100px;
+            animation: patternMove 60s linear infinite;
+            z-index: 1;
+        }
+
+        @keyframes patternMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(100px, 100px); }
+        }
+
+        /* Floating Particles */
+        .particles {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            z-index: 2;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--teal-accent);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--teal-accent);
+            animation: particleFloat 25s infinite ease-in-out;
+            opacity: 0;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translate(0, 0) scale(0); opacity: 0; }
+            10% { opacity: 0.8; }
+            50% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 1; }
+            90% { opacity: 0.8; }
+        }
+
+        /* Slide Container */
+        .slide {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 3;
+        }
+
+        .slide.active {
+            opacity: 1;
+            transform: scale(1);
+            z-index: 5;
+        }
+
+        .slide.exiting {
+            animation: luxuryExit 1s ease forwards;
+        }
+
+        @keyframes luxuryExit {
+            0% { opacity: 1; transform: scale(1); filter: blur(0px); }
+            100% { opacity: 0; transform: scale(0.9); filter: blur(15px); }
+        }
+
+        /* Content Wrapper */
+        .content {
+            max-width: 1600px;
+            width: 90%;
+            text-align: center;
+            position: relative;
+            z-index: 10;
+            padding: 3rem;
+        }
+
+        /* Luxury Logo Container */
+        .logo-container {
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 3rem;
+            position: relative;
+            animation: logoPresence 4s ease-in-out infinite;
+        }
+
+        @keyframes logoPresence {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-15px) scale(1.05); }
+        }
+
+        .logo-ring {
+            position: absolute;
+            inset: -20px;
+            border: 2px solid transparent;
+            border-image: linear-gradient(135deg, var(--primary-blue), var(--teal-accent)) 1;
+            border-radius: 50%;
+            animation: logoRing 3s linear infinite;
+        }
+
+        @keyframes logoRing {
+            0% { transform: rotate(0deg) scale(1); opacity: 0.5; }
+            100% { transform: rotate(360deg) scale(1.1); opacity: 0; }
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 20px 50px rgba(29, 95, 228, 0.6));
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Typography - Luxury Style */
+        h1 {
+            font-size: clamp(3.5rem, 10vw, 7rem);
+            font-weight: 900;
+            margin-bottom: 1.5rem;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--pure-white) 0%, var(--teal-accent) 50%, var(--primary-blue) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-shadow: 0 0 80px rgba(29, 95, 228, 0.5);
+            animation: textGlow 3s ease-in-out infinite;
+            line-height: 1.1;
+        }
+
+        @keyframes textGlow {
+            0%, 100% { filter: brightness(1); }
+            50% { filter: brightness(1.2); }
+        }
+
+        h2 {
+            font-size: clamp(2.5rem, 6vw, 5rem);
+            font-weight: 800;
+            margin-bottom: 2rem;
+            color: var(--pure-white);
+            text-shadow: 0 0 30px rgba(27, 191, 155, 0.3);
+            letter-spacing: -0.01em;
+        }
+
+        h3 {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 700;
+            margin-bottom: 1rem;
+            color: var(--teal-accent);
+        }
+
+        .subtitle {
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+            font-weight: 300;
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 2rem;
+            letter-spacing: 0.02em;
+        }
+
+        .description {
+            font-size: clamp(1.2rem, 2.5vw, 2rem);
+            line-height: 1.8;
+            color: rgba(255, 255, 255, 0.75);
+            max-width: 1000px;
+            margin: 0 auto 3rem;
+            font-weight: 300;
+        }
+
+        /* Luxury Cards */
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2.5rem;
+            margin: 4rem 0;
+            perspective: 1000px;
+        }
+
+        .luxury-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 3rem 2rem;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+            animation: cardEntry 0.8s ease forwards;
+            opacity: 0;
+            transform-style: preserve-3d;
+        }
+
+        .luxury-card:nth-child(1) { animation-delay: 0.1s; }
+        .luxury-card:nth-child(2) { animation-delay: 0.2s; }
+        .luxury-card:nth-child(3) { animation-delay: 0.3s; }
+        .luxury-card:nth-child(4) { animation-delay: 0.4s; }
+        .luxury-card:nth-child(5) { animation-delay: 0.5s; }
+        .luxury-card:nth-child(6) { animation-delay: 0.6s; }
+
+        @keyframes cardEntry {
+            from { opacity: 0; transform: translateY(80px) rotateX(20deg); }
+            to { opacity: 1; transform: translateY(0) rotateX(0); }
+        }
+
+        .luxury-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .luxury-card:hover::before {
+            left: 100%;
+        }
+
+        .luxury-card:hover {
+            transform: translateY(-20px) rotateX(5deg) scale(1.05);
+            box-shadow: 
+                0 30px 90px rgba(29, 95, 228, 0.4),
+                0 0 0 1px rgba(27, 191, 155, 0.3);
+            border-color: rgba(27, 191, 155, 0.5);
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1.5rem;
+            background: linear-gradient(135deg, var(--primary-blue), var(--teal-accent));
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            box-shadow: 0 15px 40px rgba(29, 95, 228, 0.4);
+            transition: all 0.3s ease;
+        }
+
+        .luxury-card:hover .card-icon {
+            transform: rotateY(360deg) scale(1.1);
+            box-shadow: 0 20px 60px rgba(27, 191, 155, 0.6);
+        }
+
+        .card-number {
+            font-size: clamp(3rem, 6vw, 5rem);
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--teal-accent), var(--primary-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.5rem;
+            display: block;
+        }
+
+        .card-label {
+            font-size: 1.3rem;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+        }
+
+        .card-title {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--pure-white);
+            margin-bottom: 1rem;
+        }
+
+        .card-desc {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.6;
+        }
+
+        /* Modern Partners Grid */
+        .modern-partners-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .modern-partner-card {
+            animation: modernCardEntry 0.8s ease-out forwards;
+            animation-delay: calc(var(--card-index, 0) * 0.1s);
+            opacity: 0;
+            transform: translateY(30px) scale(0.95);
+        }
+
+        .modern-partner-card:nth-child(1) { --card-index: 0; }
+        .modern-partner-card:nth-child(2) { --card-index: 1; }
+        .modern-partner-card:nth-child(3) { --card-index: 2; }
+        .modern-partner-card:nth-child(4) { --card-index: 3; }
+        .modern-partner-card:nth-child(5) { --card-index: 4; }
+        .modern-partner-card:nth-child(6) { --card-index: 5; }
+
+        @keyframes modernCardEntry {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .partner-card-inner {
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.12), 
+                rgba(255, 255, 255, 0.06));
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.18);
+            border-radius: 24px;
+            padding: 2rem;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .partner-card-inner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(
+                90deg,
+                transparent,
+                rgba(255, 255, 255, 0.15),
+                transparent
+            );
+            transition: left 0.6s ease;
+        }
+
+        .modern-partner-card:hover .partner-card-inner::before {
+            left: 100%;
+        }
+
+        .modern-partner-card:hover .partner-card-inner {
+            transform: translateY(-12px);
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.18), 
+                rgba(255, 255, 255, 0.10));
+            border-color: rgba(27, 191, 155, 0.5);
+            box-shadow: 
+                0 20px 60px rgba(29, 95, 228, 0.3),
+                0 0 80px rgba(27, 191, 155, 0.2),
+                inset 0 0 40px rgba(255, 255, 255, 0.05);
+        }
+
+        .partner-logo-wrapper {
+            width: 100%;
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            background: linear-gradient(135deg, 
+                rgba(255, 255, 255, 0.95), 
+                rgba(255, 255, 255, 0.90));
+            border-radius: 18px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        }
+
+        .partner-logo-wrapper::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, 
+                var(--primary-blue), 
+                var(--teal-accent));
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .modern-partner-card:hover .partner-logo-wrapper::after {
+            opacity: 0.08;
+        }
+
+        .partner-logo-wrapper img {
+            max-width: 85%;
+            max-height: 100px;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            filter: brightness(0.98) contrast(1.15) saturate(1.05);
+            transition: all 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 2;
+        }
+
+        .modern-partner-card:hover .partner-logo-wrapper img {
+            transform: scale(1.1);
+            filter: brightness(1) contrast(1.2) saturate(1.15);
+        }
+
+        .partner-info {
+            text-align: center;
+            width: 100%;
+        }
+
+        .partner-info h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--teal-accent);
+            margin-bottom: 0.4rem;
+            letter-spacing: 0.5px;
+        }
+
+        .partner-info p {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .modern-partner-card:hover .partner-info h4 {
+            color: #fff;
+            text-shadow: 0 0 20px rgba(27, 191, 155, 0.5);
+        }
+
+        .modern-partner-card:hover .partner-info p {
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Navigation UI - Minimalist Luxury */
+        .nav-ui {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 1.5rem;
+            z-index: 1000;
+            background: rgba(10, 22, 40, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .nav-btn {
+            width: 55px;
+            height: 55px;
+            border: none;
+            background: linear-gradient(135deg, rgba(29, 95, 228, 0.2), rgba(27, 191, 155, 0.2));
+            border-radius: 50%;
+            color: var(--pure-white);
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-btn:hover {
+            background: linear-gradient(135deg, var(--primary-blue), var(--teal-accent));
+            transform: scale(1.15);
+            box-shadow: 0 10px 30px rgba(29, 95, 228, 0.5);
+        }
+
+        /* Progress Indicator - Minimal Luxury */
+        .progress-track {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: rgba(255, 255, 255, 0.1);
+            z-index: 999;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-blue), var(--teal-accent));
+            transition: width 0.4s ease;
+            box-shadow: 0 0 15px var(--teal-accent);
+        }
+
+        /* Slide Counter - Elegant */
+        .slide-info {
+            position: fixed;
+            top: 3rem;
+            right: 3rem;
+            background: rgba(10, 22, 40, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1.2rem 2rem;
+            border-radius: 50px;
+            font-size: 1.3rem;
+            font-weight: 600;
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+            color: var(--pure-white);
+        }
+
+        .slide-info .current {
+            color: var(--teal-accent);
+            font-size: 1.5rem;
+            font-weight: 800;
+        }
+
+        /* Brand Badge - Top Left */
+        .brand-badge {
+            position: fixed;
+            top: 3rem;
+            left: 3rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            background: rgba(10, 22, 40, 0.8);
+            backdrop-filter: blur(20px);
+            padding: 1rem 2rem;
+            border-radius: 50px;
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .brand-badge img {
+            width: 45px;
+            height: 45px;
+            filter: drop-shadow(0 5px 15px rgba(29, 95, 228, 0.5));
+        }
+
+        .brand-badge span {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--pure-white);
+        }
+
+        /* List Items - Elegant */
+        .elegant-list {
+            max-width: 1000px;
+            margin: 3rem auto;
+            text-align: right;
+        }
+
+        .list-item {
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(15px);
+            border-right: 4px solid var(--teal-accent);
+            border-radius: 15px;
+            padding: 2rem 2.5rem;
+            margin-bottom: 1.5rem;
+            transition: all 0.4s ease;
+            animation: slideInRight 0.7s ease forwards;
+            opacity: 0;
+        }
+
+        .list-item:nth-child(1) { animation-delay: 0.1s; }
+        .list-item:nth-child(2) { animation-delay: 0.2s; }
+        .list-item:nth-child(3) { animation-delay: 0.3s; }
+        .list-item:nth-child(4) { animation-delay: 0.4s; }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(80px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .list-item:hover {
+            transform: translateX(-15px) scale(1.02);
+            background: linear-gradient(90deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.05));
+            box-shadow: 0 15px 50px rgba(29, 95, 228, 0.3);
+        }
+
+        /* Floating Values Cards */
+        .values-floating-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2.5rem;
+            max-width: 1400px;
+            margin: 0 auto;
+            perspective: 1500px;
+        }
+
+        .floating-value-card {
+            position: relative;
+            animation: floatIn 1s ease-out forwards, gentleFloat 6s ease-in-out infinite;
+            animation-delay: var(--delay), var(--delay);
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .floating-value-card.elevated {
+            transform: translateY(-20px) scale(1.05);
+            z-index: 10;
+        }
+
+        @keyframes floatIn {
+            to {
+                opacity: 1;
+                transform: translateY(0) translateX(var(--x)) translateZ(0);
+            }
+        }
+
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(var(--y)) translateX(var(--x)) rotateX(0deg) rotateY(0deg);
+            }
+            25% {
+                transform: translateY(calc(var(--y) - 10px)) translateX(calc(var(--x) + 5px)) rotateX(2deg) rotateY(-2deg);
+            }
+            50% {
+                transform: translateY(calc(var(--y) - 15px)) translateX(var(--x)) rotateX(0deg) rotateY(0deg);
+            }
+            75% {
+                transform: translateY(calc(var(--y) - 10px)) translateX(calc(var(--x) - 5px)) rotateX(-2deg) rotateY(2deg);
+            }
+        }
+
+        .floating-card-glow {
+            position: absolute;
+            inset: -20px;
+            background: radial-gradient(circle, rgba(27, 191, 155, 0.4), transparent 70%);
+            border-radius: 35px;
+            opacity: 0;
+            filter: blur(25px);
+            transition: opacity 0.5s ease;
+            z-index: -1;
+        }
+
+        .floating-card-glow.primary {
+            background: radial-gradient(circle, rgba(29, 95, 228, 0.5), transparent 70%);
+        }
+
+        .floating-value-card:hover .floating-card-glow {
+            opacity: 1;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { transform: scale(1); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .floating-card-inner {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.15), rgba(255, 255, 255, 0.05));
+            backdrop-filter: blur(20px);
+            border: 1.5px solid rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 2.5rem 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+            transform-style: preserve-3d;
+        }
+
+        .floating-card-inner.highlight {
+            background: linear-gradient(135deg, rgba(29, 95, 228, 0.2), rgba(27, 191, 155, 0.1));
+            border: 2px solid rgba(27, 191, 155, 0.4);
+            box-shadow: 
+                0 20px 60px rgba(29, 95, 228, 0.4),
+                0 0 80px rgba(27, 191, 155, 0.2);
+        }
+
+        .floating-card-inner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.7s ease;
+        }
+
+        .floating-value-card:hover .floating-card-inner::before {
+            left: 100%;
+        }
+
+        .floating-value-card:hover .floating-card-inner {
+            transform: translateY(-15px) translateZ(30px) scale(1.03);
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.5);
+            border-color: rgba(27, 191, 155, 0.6);
+        }
+
+        .floating-icon-wrapper {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 1.5rem;
+        }
+
+        .floating-icon {
+            width: 100px;
+            height: 100px;
+            background: linear-gradient(135deg, var(--teal-accent), var(--primary-blue));
+            border-radius: 25px;
+            display: flex;
+            align-items: center;
+            justify-center;
+            font-size: 3rem;
+            box-shadow: 0 15px 40px rgba(29, 95, 228, 0.5);
+            transition: all 0.5s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        .floating-icon.large {
+            width: 110px;
+            height: 110px;
+            font-size: 3.5rem;
+            box-shadow: 0 20px 60px rgba(29, 95, 228, 0.7);
+        }
+
+        .floating-value-card:hover .floating-icon {
+            transform: rotateY(360deg) scale(1.1);
+            box-shadow: 0 25px 70px rgba(27, 191, 155, 0.8);
+        }
+
+        .icon-orbit {
+            position: absolute;
+            inset: -15px;
+            border: 2px dashed rgba(27, 191, 155, 0.4);
+            border-radius: 50%;
+            animation: orbitSpin 8s linear infinite;
+            opacity: 0;
+            transition: opacity 0.5s;
+        }
+
+        .floating-value-card:hover .icon-orbit {
+            opacity: 1;
+        }
+
+        @keyframes orbitSpin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .star-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #FFD700, #FFA500);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.6);
+            animation: starPulse 2s ease-in-out infinite;
+            z-index: 3;
+        }
+
+        @keyframes starPulse {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+        }
+
+        .value-number {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            width: 45px;
+            height: 45px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--teal-accent);
+            font-family: 'Courier New', monospace;
+        }
+
+        .value-title {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #fff;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .value-description {
+            font-size: 1.05rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.7;
+            text-align: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .values-floating-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+
+            .modern-partners-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 1.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .modern-partners-grid {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 0 1rem;
+            }
+
+            .partner-logo-wrapper {
+                height: 120px;
+            }
+
+            .partner-logo-wrapper img {
+                max-height: 80px;
+            }
+
+            .partner-info h4 {
+                font-size: 1.1rem;
+            }
+
+            .partner-info p {
+                font-size: 0.8rem;
+            }
+            .content { padding: 2rem 1rem; }
+            .nav-ui { bottom: 2rem; }
+            .slide-info, .brand-badge { top: 2rem; }
+            .cards-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+            
+            .values-floating-container {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+            
+            .floating-value-card {
+                animation: floatIn 0.8s ease-out forwards;
+            }
+            
+            .floating-value-card.elevated {
+                transform: none;
+            }
+            
+            .floating-icon,
+            .floating-icon.large {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Custom Luxury Cursor -->
+    <div class="cursor"></div>
+    <div class="cursor-dot"></div>
+
+    <!-- Brand Badge -->
+    <div class="brand-badge">
+        <img src="../cropped-Layer-2.png" alt="Buniah">
+        <span>جمعية بُنية</span>
+    </div>
+
+    <!-- Slide Counter -->
+    <div class="slide-info">
+        <span class="current" id="current-num">1</span>
+        <span style="color: rgba(255,255,255,0.5);">/</span>
+        <span id="total-num">12</span>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-track">
+        <div class="progress-fill" id="progress"></div>
+    </div>
+
+    <!-- Navigation -->
+    <div class="nav-ui">
+        <button class="nav-btn" onclick="prevSlide()" title="السابق">◄</button>
+        <button class="nav-btn" onclick="toggleAutoplay()" id="play-btn" title="تشغيل/إيقاف">▶</button>
+        <button class="nav-btn" onclick="nextSlide()" title="التالي">►</button>
+    </div>
+
+    <!-- Presentation Container -->
+    <div class="presentation">
+        <!-- Luxury Background -->
+        <div class="luxury-bg"></div>
+        <div class="pattern-overlay"></div>
+        
+        <!-- Particles -->
+        <div class="particles" id="particles"></div>
+
+        <!-- Slide 1: Opening -->
+        <div class="slide active" id="slide-1">
+            <div class="content">
+                <div class="logo-container">
+                    <div class="logo-ring"></div>
+                    <div class="logo-ring" style="animation-delay: 1s;"></div>
+                    <div class="logo-ring" style="animation-delay: 2s;"></div>
+                    <img src="../cropped-Layer-2.png" alt="Buniah Logo">
+                </div>
+                <h1>جمعية بُنية</h1>
+                <p class="subtitle">للذكاء الاصطناعي والبيانات الأهلية</p>
+                <p class="description" style="margin-top: 3rem;">نحو مستقبل رقمي مستدام في المملكة العربية السعودية 🇸🇦</p>
+            </div>
+        </div>
+
+        <!-- Slide 2: About -->
+        <div class="slide" id="slide-2">
+            <div class="content">
+                <h2>من نحن</h2>
+                <p class="description">
+                    جمعية أهلية غير ربحية مرخصة رسمياً من المركز الوطني لتنمية القطاع غير الربحي، تحت إشراف الهيئة السعودية للبيانات والذكاء الاصطناعي (سدايا). نسعى إلى نشر ثقافة الذكاء الاصطناعي وتحليل البيانات، وتمكين الأفراد والمؤسسات من خلال الحلول التقنية المبتكرة.
+                </p>
+                <div class="cards-grid">
+                    <div class="luxury-card">
+                        <span class="card-number">15+</span>
+                        <span class="card-label">برنامج تدريبي</span>
+                    </div>
+                    <div class="luxury-card">
+                        <span class="card-number">500+</span>
+                        <span class="card-label">ساعة تدريب</span>
+                    </div>
+                    <div class="luxury-card">
+                        <span class="card-number">6+</span>
+                        <span class="card-label">شريك استراتيجي</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Vision & Mission -->
+        <div class="slide" id="slide-3">
+            <div class="content">
+                <h2>رؤيتنا ورسالتنا</h2>
+                <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <div class="card-icon">👁️</div>
+                        <h3 class="card-title">رؤيتنا</h3>
+                        <p class="card-desc">أن نكون منصة وطنية رائدة في تمكين الأفراد والمؤسسات من استخدام الذكاء الاصطناعي والبيانات لتحقيق تنمية مستدامة ومجتمع معرفي متقدم</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">🎯</div>
+                        <h3 class="card-title">رسالتنا</h3>
+                        <p class="card-desc">نشر ثقافة الذكاء الاصطناعي والبيانات، وبناء القدرات الوطنية، وتطوير حلول تقنية مبتكرة من خلال شراكات استراتيجية ومبادرات تعليمية وبحثية</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Core Values - Floating Luxury Cards -->
+        <div class="slide" id="slide-4">
+            <div class="content">
+                <h2 style="margin-bottom: 1rem;">قيمنا الأساسية</h2>
+                <p class="description" style="margin-bottom: 4rem; max-width: 700px; margin-left: auto; margin-right: auto;">
+                    المبادئ الجوهرية التي تقودنا نحو التميز والإبداع
+                </p>
+                
+                <!-- Floating Cards Container -->
+                <div class="values-floating-container">
+                    <!-- Card 1: Excellence -->
+                    <div class="floating-value-card" style="--delay: 0s; --x: -30px; --y: -20px;">
+                        <div class="floating-card-glow"></div>
+                        <div class="floating-card-inner">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon">🎯</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                            </div>
+                            <div class="value-number">01</div>
+                            <h3 class="value-title">التميز</h3>
+                            <p class="value-description">نسعى دائماً لتقديم أعلى مستويات الجودة والإتقان في كل ما نقدمه</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Partnership - Elevated -->
+                    <div class="floating-value-card elevated" style="--delay: 0.2s; --x: 0px; --y: -40px;">
+                        <div class="floating-card-glow primary"></div>
+                        <div class="floating-card-inner highlight">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon large">🤝</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                                <div class="icon-orbit" style="animation-delay: 2s;"></div>
+                                <div class="star-badge">⭐</div>
+                            </div>
+                            <div class="value-number">02</div>
+                            <h3 class="value-title">الشراكة</h3>
+                            <p class="value-description">نؤمن بقوة التعاون وبناء شراكات استراتيجية فعالة ومستدامة</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Innovation -->
+                    <div class="floating-value-card" style="--delay: 0.4s; --x: 30px; --y: -20px;">
+                        <div class="floating-card-glow"></div>
+                        <div class="floating-card-inner">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon">💡</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                            </div>
+                            <div class="value-number">03</div>
+                            <h3 class="value-title">الابتكار</h3>
+                            <p class="value-description">نشجع الإبداع والتفكير الخلاق لإيجاد حلول تقنية متطورة</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Sustainability -->
+                    <div class="floating-value-card" style="--delay: 0.6s; --x: -30px; --y: 20px;">
+                        <div class="floating-card-glow"></div>
+                        <div class="floating-card-inner">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon">🌱</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                            </div>
+                            <div class="value-number">04</div>
+                            <h3 class="value-title">الاستدامة</h3>
+                            <p class="value-description">نلتزم بتحقيق أثر مجتمعي إيجابي طويل المدى ومستدام</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 5: Continuous Learning -->
+                    <div class="floating-value-card" style="--delay: 0.8s; --x: 0px; --y: 30px;">
+                        <div class="floating-card-glow"></div>
+                        <div class="floating-card-inner">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon">🎓</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                            </div>
+                            <div class="value-number">05</div>
+                            <h3 class="value-title">التعلم المستمر</h3>
+                            <p class="value-description">نؤمن بأهمية التطوير المستمر ومواكبة أحدث التقنيات</p>
+                        </div>
+                    </div>
+
+                    <!-- Card 6: Transparency -->
+                    <div class="floating-value-card" style="--delay: 1s; --x: 30px; --y: 20px;">
+                        <div class="floating-card-glow"></div>
+                        <div class="floating-card-inner">
+                            <div class="floating-icon-wrapper">
+                                <div class="floating-icon">🔒</div>
+                                <div class="icon-orbit"></div>
+                                <div class="icon-orbit" style="animation-delay: 1s;"></div>
+                            </div>
+                            <div class="value-number">06</div>
+                            <h3 class="value-title">الشفافية</h3>
+                            <p class="value-description">نعمل بوضوح ومصداقية في جميع تعاملاتنا والتزاماتنا</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Services -->
+        <div class="slide" id="slide-5">
+            <div class="content">
+                <h2>خدماتنا المتميزة</h2>
+                <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <div class="card-icon">🎓</div>
+                        <h3 class="card-title">التدريب والتأهيل التقني</h3>
+                        <p class="card-desc">برامج تدريبية متخصصة في الذكاء الاصطناعي وتحليل البيانات لتأهيل الكوادر الوطنية بأحدث المعايير العالمية</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">🚀</div>
+                        <h3 class="card-title">تطوير المنصات الذكية</h3>
+                        <p class="card-desc">حلول تقنية مبتكرة مصممة خصيصاً للقطاع غير الربحي بأعلى معايير الجودة والأمان</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">📊</div>
+                        <h3 class="card-title">تحليل البيانات المتقدم</h3>
+                        <p class="card-desc">خدمات تحليل البيانات الاجتماعية والتنموية لدعم اتخاذ القرارات الاستراتيجية</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">💼</div>
+                        <h3 class="card-title">الاستشارات التقنية</h3>
+                        <p class="card-desc">استشارات متخصصة في الذكاء الاصطناعي والتحول الرقمي لتطوير المؤسسات</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 6: Digital Transformation -->
+        <div class="slide" id="slide-6">
+            <div class="content">
+                <h2>رحلة التحول الرقمي</h2>
+                <p class="description" style="max-width: 900px; margin: 2rem auto 3rem; font-size: 1.4rem; line-height: 2;">
+                    نساهم في بناء مجتمع معرفي متقدم من خلال التقنية والابتكار، ونمكّن المؤسسات من تحقيق رؤية المملكة 2030 الرقمية
+                </p>
+                <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <div class="card-icon">🤖</div>
+                        <h3 class="card-title">الذكاء الاصطناعي</h3>
+                        <p class="card-desc">نوظف أحدث تقنيات الذكاء الاصطناعي لتطوير حلول مبتكرة تخدم القطاع غير الربحي وتحقق أثراً مجتمعياً مستداماً</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">📊</div>
+                        <h3 class="card-title">علم البيانات</h3>
+                        <p class="card-desc">نحول البيانات إلى رؤى قيمة تساعد المؤسسات على اتخاذ قرارات استراتيجية مبنية على أسس علمية دقيقة</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">💡</div>
+                        <h3 class="card-title">الابتكار التقني</h3>
+                        <p class="card-desc">نبتكر حلولاً تقنية متطورة تواكب أحدث التطورات العالمية وتلبي احتياجات السوق المحلي بكفاءة عالية</p>
+                    </div>
+                </div>
+                <p style="margin-top: 3rem; font-size: 1.3rem; color: var(--teal-accent); font-weight: 600;">
+                    ✨ معاً نحو مستقبل رقمي مزدهر ✨
+                </p>
+            </div>
+        </div>
+
+        <!-- Slide 7: Initiatives -->
+        <div class="slide" id="slide-7">
+            <div class="content">
+                <h2>مبادراتنا الرائدة</h2>
+                <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <div class="card-icon">🤖</div>
+                        <h3 class="card-title">هاكاثون الذكاء الاصطناعي</h3>
+                        <p class="card-desc">مسابقات تقنية لتطوير حلول مبتكرة قائمة على الذكاء الاصطناعي مع جوائز قيمة</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">🎤</div>
+                        <h3 class="card-title">ملتقى البيانات السنوي</h3>
+                        <p class="card-desc">مؤتمر وطني لتبادل الخبرات والمعرفة في مجال البيانات والذكاء الاصطناعي</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">🌟</div>
+                        <h3 class="card-title">برنامج احتضان المشاريع</h3>
+                        <p class="card-desc">دعم ورعاية المشاريع التقنية ذات الأثر المجتمعي الإيجابي</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 8: Strategic Partners - Modern Design -->
+        <div class="slide" id="slide-8">
+            <div class="content">
+                <h2 style="margin-bottom: 1rem;">شركاؤنا الاستراتيجيون</h2>
+                <p class="description" style="margin-bottom: 3rem; font-size: 1.2rem;">
+                    نفخر بشراكاتنا مع أبرز المؤسسات والشركات الرائدة في المملكة
+                </p>
+                
+                <!-- Modern Partners Grid -->
+                <div class="modern-partners-grid">
+                    <!-- Partner Card 1 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../Group-112.png" alt="SDAIA">
+                            </div>
+                            <div class="partner-info">
+                                <h4>سدايا</h4>
+                                <p>الهيئة السعودية للبيانات والذكاء الاصطناعي</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Card 2 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../Group-113.png" alt="STC">
+                            </div>
+                            <div class="partner-info">
+                                <h4>STC</h4>
+                                <p>شركة الاتصالات السعودية</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Card 3 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../IBM_logo.png" alt="IBM">
+                            </div>
+                            <div class="partner-info">
+                                <h4>IBM</h4>
+                                <p>International Business Machines</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Card 4 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../مجلد-1.png" alt="Aramco Digital">
+                            </div>
+                            <div class="partner-info">
+                                <h4>أرامكو الرقمية</h4>
+                                <p>Aramco Digital</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Card 5 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../path885.png" alt="MCIT">
+                            </div>
+                            <div class="partner-info">
+                                <h4>MCIT</h4>
+                                <p>وزارة الاتصالات وتقنية المعلومات</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Partner Card 6 -->
+                    <div class="modern-partner-card">
+                        <div class="partner-card-inner">
+                            <div class="partner-logo-wrapper">
+                                <img src="../Symbols.png" alt="Humain">
+                            </div>
+                            <div class="partner-info">
+                                <h4>Humain</h4>
+                                <p>Human AI Solutions</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 9: Achievements -->
+        <div class="slide" id="slide-9">
+            <div class="content">
+                <h2>إنجازاتنا المميزة</h2>
+                <div class="cards-grid" style="margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <span class="card-number">3</span>
+                        <span class="card-label">مذكرات تفاهم</span>
+                    </div>
+                    <div class="luxury-card">
+                        <span class="card-number">500+</span>
+                        <span class="card-label">مستفيد</span>
+                    </div>
+                    <div class="luxury-card">
+                        <span class="card-number">15+</span>
+                        <span class="card-label">برنامج</span>
+                    </div>
+                    <div class="luxury-card">
+                        <span class="card-number">100%</span>
+                        <span class="card-label">رضا المستفيدين</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 10: News -->
+        <div class="slide" id="slide-10">
+            <div class="content">
+                <h2>أحدث الأخبار</h2>
+                <div class="elegant-list">
+                    <div class="list-item">
+                        <h3>✨ تعاون استراتيجي مع جمعية كفاءة</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 1rem; margin-top: 0.5rem;">توقيع مذكرة تعاون لتوظيف التقنيات الحديثة في دعم التشغيل والصيانة</p>
+                    </div>
+                    <div class="list-item">
+                        <h3>🤝 شراكة مع جمعية أصدقاء لاعبي كرة القدم</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 1rem; margin-top: 0.5rem;">تقديم خدمات إدارة وتشغيل البنية التحتية الرقمية</p>
+                    </div>
+                    <div class="list-item">
+                        <h3>🎉 الموافقة الرسمية على التأسيس</h3>
+                        <p style="color: rgba(255,255,255,0.6); font-size: 1rem; margin-top: 0.5rem;">موافقة المركز الوطني لتنمية القطاع غير الربحي على تأسيس الجمعية</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 11: Contact -->
+        <div class="slide" id="slide-11">
+            <div class="content">
+                <h2>تواصل معنا</h2>
+                <div class="cards-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 3rem;">
+                    <div class="luxury-card">
+                        <div class="card-icon">📍</div>
+                        <h3 class="card-title">الموقع</h3>
+                        <p class="card-desc">المملكة العربية السعودية<br>الرياض - إشبيليا<br>طريق الإمام عبدالله بن سعود</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">📧</div>
+                        <h3 class="card-title">البريد الإلكتروني</h3>
+                        <p class="card-desc" style="direction: ltr; font-family: 'Courier New', monospace;">info@buniah.org.sa</p>
+                    </div>
+                    <div class="luxury-card">
+                        <div class="card-icon">📱</div>
+                        <h3 class="card-title">الهاتف</h3>
+                        <p class="card-desc" style="direction: ltr; font-family: 'Courier New', monospace;">+966 553 994 101</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 12: Closing -->
+        <div class="slide" id="slide-12">
+            <div class="content">
+                <div class="logo-container" style="width: 200px; height: 200px;">
+                    <div class="logo-ring"></div>
+                    <div class="logo-ring" style="animation-delay: 1s;"></div>
+                    <img src="../cropped-Layer-2.png" alt="Buniah Logo">
+                </div>
+                <h1>شكراً لكم</h1>
+                <p class="subtitle">نسعد بشراكتكم معنا في رحلة التحول الرقمي</p>
+                <p class="description" style="margin-top: 3rem; font-size: 2rem; color: var(--teal-accent);">معاً نحو مستقبل تقني مستدام 🚀</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Luxury Cursor
+        const cursor = document.querySelector('.cursor');
+        const cursorDot = document.querySelector('.cursor-dot');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.transform = `translate(${e.clientX - 25}px, ${e.clientY - 25}px)`;
+            cursorDot.style.transform = `translate(${e.clientX - 5}px, ${e.clientY - 5}px)`;
+        });
+
+        // Create Particles
+        const particlesContainer = document.getElementById('particles');
+        for(let i = 0; i < 40; i++) {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.top = Math.random() * 100 + '%';
+            particle.style.setProperty('--tx', (Math.random() - 0.5) * 400 + 'px');
+            particle.style.setProperty('--ty', (Math.random() - 0.5) * 400 + 'px');
+            particle.style.animationDelay = Math.random() * 25 + 's';
+            particlesContainer.appendChild(particle);
+        }
+
+        // Slide Management
+        let currentSlide = 1;
+        const totalSlides = 12;
+        let autoplayInterval;
+        let isPlaying = false;
+
+        function updateUI() {
+            document.getElementById('current-num').textContent = currentSlide;
+            const progress = (currentSlide / totalSlides) * 100;
+            document.getElementById('progress').style.width = progress + '%';
+        }
+
+        function showSlide(num) {
+            const slides = document.querySelectorAll('.slide');
+            
+            slides.forEach((slide, index) => {
+                if (index + 1 === currentSlide) {
+                    slide.classList.remove('active');
+                    slide.classList.add('exiting');
+                    setTimeout(() => slide.classList.remove('exiting'), 1000);
+                }
+            });
+
+            setTimeout(() => {
+                currentSlide = num;
+                if (currentSlide > totalSlides) currentSlide = 1;
+                if (currentSlide < 1) currentSlide = totalSlides;
+
+                slides.forEach((slide, index) => {
+                    slide.classList.remove('active');
+                    if (index + 1 === currentSlide) {
+                        slide.classList.add('active');
+                    }
+                });
+
+                updateUI();
+            }, 600);
+        }
+
+        function nextSlide() {
+            showSlide(currentSlide + 1);
+        }
+
+        function prevSlide() {
+            showSlide(currentSlide - 1);
+        }
+
+        function toggleAutoplay() {
+            isPlaying = !isPlaying;
+            const btn = document.getElementById('play-btn');
+            
+            if (isPlaying) {
+                btn.textContent = '❚❚';
+                autoplayInterval = setInterval(nextSlide, 8000);
+            } else {
+                btn.textContent = '▶';
+                clearInterval(autoplayInterval);
+            }
+        }
+
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') prevSlide();
+            if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') nextSlide();
+            if (e.key === ' ') {
+                e.preventDefault();
+                toggleAutoplay();
+            }
+            if (e.key === 'r' || e.key === 'R') location.reload();
+        });
+
+        // Touch/Click Navigation
+        let touchStartX = 0;
+        document.addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', (e) => {
+            const touchEndX = e.changedTouches[0].screenX;
+            if (touchEndX < touchStartX - 50) nextSlide();
+            if (touchEndX > touchStartX + 50) prevSlide();
+        });
+
+        document.addEventListener('click', (e) => {
+            const width = window.innerWidth;
+            if (e.clientX > width * 0.75) nextSlide();
+            else if (e.clientX < width * 0.25) prevSlide();
+        });
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
