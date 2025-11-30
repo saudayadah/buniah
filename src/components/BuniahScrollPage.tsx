@@ -36,6 +36,7 @@ const BuniahScrollPage = () => {
   const partnersRef = useRef<HTMLDivElement>(null);
   const quoteRef = useRef<HTMLDivElement>(null);
   const contactRef = useRef<HTMLDivElement>(null);
+  const presentationRef = useRef<HTMLDivElement>(null);
 
   const sections = [
     { id: 'hero', ref: heroRef },
@@ -49,9 +50,20 @@ const BuniahScrollPage = () => {
     { id: 'partners', ref: partnersRef },
     { id: 'quote', ref: quoteRef },
     { id: 'contact', ref: contactRef },
+    { id: 'presentation', ref: presentationRef },
   ];
 
   const t = content[lang];
+
+  // Helper function to get correct image path for cloud deployment
+  const getImagePath = (imageName: string): string => {
+    // Remove leading slash if exists
+    const cleanName = imageName.startsWith('/') ? imageName.slice(1) : imageName;
+    // In Vite, public folder assets are served from root
+    // Use base path from environment or default to '/'
+    const baseUrl = (import.meta as any).env?.BASE_URL || '/';
+    return `${baseUrl}${cleanName}`;
+  };
 
   const toggleLang = () => {
     const newLang = lang === 'ar' ? 'en' : 'ar';
@@ -91,8 +103,35 @@ const BuniahScrollPage = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Form Validation
+    if (!formData.name || formData.name.trim().length < 2) {
+      alert(lang === 'ar' ? 'الرجاء إدخال اسم صحيح (حرفين على الأقل)' : 'Please enter a valid name (at least 2 characters)');
+      return;
+    }
+    
+    if (!formData.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      alert(lang === 'ar' ? 'الرجاء إدخال بريد إلكتروني صحيح' : 'Please enter a valid email address');
+      return;
+    }
+    
+    if (formData.phone && !/^[\d\s\-\+\(\)]+$/.test(formData.phone)) {
+      alert(lang === 'ar' ? 'الرجاء إدخال رقم هاتف صحيح' : 'Please enter a valid phone number');
+      return;
+    }
+    
+    // Sanitize input to prevent XSS
+    const sanitizedData = {
+      name: formData.name.trim().replace(/[<>]/g, ''),
+      email: formData.email.trim().toLowerCase(),
+      phone: formData.phone.trim().replace(/[<>]/g, ''),
+      organization: formData.organization.trim().replace(/[<>]/g, ''),
+      message: formData.message.trim().replace(/[<>]/g, ''),
+      program: formData.program,
+    };
+    
     // Here you can add API call or email service
-    console.log('Form submitted:', { type: modalType, data: formData });
+    console.log('Form submitted:', { type: modalType, data: sanitizedData });
     alert(lang === 'ar' ? 'تم إرسال طلبك بنجاح! سنتواصل معك قريباً.' : 'Your request has been submitted successfully! We will contact you soon.');
     closeModal();
   };
@@ -113,12 +152,23 @@ const BuniahScrollPage = () => {
   // Newsletter subscription handler
   const handleNewsletterSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (newsletterEmail) {
-      // Here you would typically send to your backend/email service
-      console.log('Newsletter subscription:', newsletterEmail);
-      alert(lang === 'ar' ? 'شكراً لاشتراكك! سنرسل لك آخر الأخبار والتحديثات.' : 'Thank you for subscribing! We will send you the latest news and updates.');
-      setNewsletterEmail('');
+    if (!newsletterEmail) {
+      alert(lang === 'ar' ? 'الرجاء إدخال بريدك الإلكتروني' : 'Please enter your email address');
+      return;
     }
+    
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(newsletterEmail)) {
+      alert(lang === 'ar' ? 'الرجاء إدخال بريد إلكتروني صحيح' : 'Please enter a valid email address');
+      return;
+    }
+    
+    // Sanitize email
+    const sanitizedEmail = newsletterEmail.trim().toLowerCase();
+    
+    // Here you would typically send to your backend/email service
+    console.log('Newsletter subscription:', sanitizedEmail);
+    alert(lang === 'ar' ? 'شكراً لاشتراكك! سنرسل لك آخر الأخبار والتحديثات.' : 'Thank you for subscribing! We will send you the latest news and updates.');
+    setNewsletterEmail('');
   };
 
   // Scroll to section smoothly
@@ -130,34 +180,48 @@ const BuniahScrollPage = () => {
     }
   };
 
-  // Track scroll progress
+  // Track scroll progress with throttling for performance
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const progress = (window.scrollY / totalHeight) * 100;
-      setScrollProgress(progress);
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+          const progress = (window.scrollY / totalHeight) * 100;
+          setScrollProgress(progress);
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Track active section on scroll
+  // Track active section on scroll with throttling
   useEffect(() => {
+    let ticking = false;
     const handleScroll = () => {
-      const scrollPosition = window.scrollY + window.innerHeight / 2;
-      
-      sections.forEach((section, index) => {
-        if (section.ref.current) {
-          const { offsetTop, offsetHeight } = section.ref.current;
-          if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
-            setActiveSection(index);
-          }
-        }
-      });
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          const scrollPosition = window.scrollY + window.innerHeight / 2;
+          
+          sections.forEach((section, index) => {
+            if (section.ref.current) {
+              const { offsetTop, offsetHeight } = section.ref.current;
+              if (scrollPosition >= offsetTop && scrollPosition < offsetTop + offsetHeight) {
+                setActiveSection(index);
+              }
+            }
+          });
+          ticking = false;
+        });
+        ticking = true;
+      }
     };
 
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     handleScroll();
     
     return () => window.removeEventListener('scroll', handleScroll);
@@ -349,132 +413,70 @@ const BuniahScrollPage = () => {
           id="hero"
           className="min-h-screen snap-start flex items-center justify-center px-4 md:px-8 lg:px-16 relative pt-24 overflow-hidden"
         >
-          {/* Energy Flow Lines - Emanating from Logo */}
+          {/* Clean Background */}
           <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {/* Vertical Energy Streams */}
-            {[...Array(6)].map((_, idx) => (
-              <div
-                key={`v-${idx}`}
-                className="absolute w-0.5 bg-gradient-to-b from-transparent via-primary/40 to-transparent"
-                style={{
-                  left: `${15 + idx * 15}%`,
-                  height: '200%',
-                  animation: `flowDown ${4 + idx * 0.5}s linear infinite`,
-                  animationDelay: `${idx * 0.3}s`,
-                  opacity: 0.6,
-                }}
-              />
-            ))}
-
-            {/* Diagonal Energy Beams */}
-            {[...Array(4)].map((_, idx) => (
-              <div
-                key={`d-${idx}`}
-                className={`absolute h-0.5 bg-gradient-to-${idx % 2 === 0 ? 'r' : 'l'} from-transparent via-accent-teal/30 to-transparent`}
-                style={{
-                  top: `${20 + idx * 20}%`,
-                  width: '150%',
-                  transform: `rotate(${idx % 2 === 0 ? -15 : 15}deg)`,
-                  animation: `flowAcross ${6 + idx}s ease-in-out infinite`,
-                  animationDelay: `${idx * 0.8}s`,
-                  left: '-25%',
-                }}
-              />
-            ))}
-
-            {/* Pulsing Particles */}
-            {[...Array(20)].map((_, idx) => (
-              <div
-                key={`p-${idx}`}
-                className="absolute w-1 h-1 rounded-full bg-primary/40"
-                style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `${Math.random() * 100}%`,
-                  animation: `particle ${3 + Math.random() * 4}s ease-in-out infinite`,
-                  animationDelay: `${Math.random() * 2}s`,
-                }}
-              />
-            ))}
-
-            {/* Radial Energy Burst from Center */}
-            {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => (
-              <div
-                key={`r-${angle}`}
-                className="absolute top-1/2 left-1/2 h-px bg-gradient-to-r from-primary/20 via-accent-teal/20 to-transparent"
-                style={{
-                  width: '50%',
-                  transformOrigin: 'left center',
-                  transform: `translate(0, -50%) rotate(${angle}deg)`,
-                  animation: `pulse 3s ease-in-out infinite`,
-                  animationDelay: `${angle * 0.01}s`,
-                }}
-              />
-            ))}
+            {/* Subtle Grid Overlay */}
+            <div className="absolute inset-0 opacity-[0.02]"
+              style={{
+                backgroundImage: `
+                  linear-gradient(90deg, rgba(29, 95, 228, 0.1) 1px, transparent 1px),
+                  linear-gradient(0deg, rgba(27, 191, 155, 0.1) 1px, transparent 1px)
+                `,
+                backgroundSize: '50px 50px',
+              }}
+            />
           </div>
 
-          {/* Decorative Glowing Orbs */}
+          {/* Simple Background Glow */}
           <div className="absolute inset-0 overflow-hidden pointer-events-none">
-            <div className={`absolute top-20 ${lang === 'ar' ? 'left-10' : 'right-10'} w-72 h-72 bg-primary/10 rounded-full blur-3xl animate-pulse`} />
-            <div className={`absolute bottom-20 ${lang === 'ar' ? 'right-10' : 'left-10'} w-96 h-96 bg-accent-teal/10 rounded-full blur-3xl animate-pulse`} style={{ animationDelay: '1s' }} />
+            <div 
+              className={`absolute top-20 ${lang === 'ar' ? 'left-10' : 'right-10'} w-96 h-96 bg-gradient-to-br from-primary/10 to-transparent rounded-full blur-3xl`}
+            />
+            <div 
+              className={`absolute bottom-20 ${lang === 'ar' ? 'right-10' : 'left-10'} w-96 h-96 bg-gradient-to-br from-accent-teal/10 to-transparent rounded-full blur-3xl`}
+            />
           </div>
 
-          {/* Animated Keyframes */}
-          <style>{`
-            @keyframes flowDown {
-              0% { transform: translateY(-100%); opacity: 0; }
-              10% { opacity: 0.6; }
-              90% { opacity: 0.6; }
-              100% { transform: translateY(100%); opacity: 0; }
-            }
-            
-            @keyframes flowAcross {
-              0%, 100% { transform: translateX(-10%) rotate(15deg); opacity: 0; }
-              50% { opacity: 0.4; }
-            }
-            
-            @keyframes particle {
-              0%, 100% { transform: scale(0) translateY(0); opacity: 0; }
-              50% { transform: scale(1) translateY(-30px); opacity: 1; }
-            }
-          `}</style>
           
           <div className="max-w-7xl mx-auto z-10 relative py-20">
             <div className="grid lg:grid-cols-2 gap-12 items-center">
               {/* Left Content */}
-              <div className={lang === 'en' ? 'lg:order-2' : ''}>
+              <div className={`${lang === 'en' ? 'lg:order-2' : ''} ${lang === 'en' ? 'text-left' : 'text-right'}`}>
                 {/* Badge */}
-                <div className="mb-6 animate-fade-in">
+                <div className={`mb-6 animate-fade-in ${lang === 'en' ? 'flex justify-start' : 'flex justify-end'}`}>
                   <span className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-gradient-to-r from-primary/10 to-accent-teal/10 text-primary font-semibold text-sm border border-primary/20 backdrop-blur-sm ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                     <span className="w-2 h-2 bg-accent-teal rounded-full animate-pulse" />
                     {t.hero.badge}
                   </span>
                 </div>
 
-                {/* Main Headline */}
-                <h1 className={`text-3xl md:text-4xl lg:text-5xl font-bold mb-5 text-dark-blue leading-tight animate-slide-up bg-gradient-to-br from-dark-blue to-primary bg-clip-text ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
-                  {t.hero.title}
+                {/* Main Headline - Enhanced */}
+                <h1 className={`text-3xl md:text-4xl lg:text-5xl xl:text-6xl font-bold mb-5 leading-tight animate-slide-up ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
+                  <span className="bg-gradient-to-br from-dark-blue via-primary to-accent-teal bg-clip-text text-transparent">
+                    {t.hero.title}
+                  </span>
                 </h1>
 
-                {/* Subline */}
-                <p className={`text-base md:text-lg lg:text-xl text-neutral-gray mb-6 leading-relaxed animate-slide-up ${lang === 'ar' ? 'font-arabic' : 'font-english'}`} style={{ animationDelay: '0.2s' }}>
+                {/* Subline - Enhanced */}
+                <p className={`text-base md:text-lg lg:text-xl xl:text-2xl text-neutral-gray mb-6 leading-relaxed animate-slide-up font-medium ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`} style={{ animationDelay: '0.2s' }}>
                   {t.hero.subtitle}
                 </p>
 
-                {/* Supporting Text */}
-                <p className={`text-sm md:text-base text-neutral-gray/90 mb-8 leading-relaxed animate-slide-up ${lang === 'ar' ? 'font-arabic' : 'font-english'}`} style={{ animationDelay: '0.4s' }}>
+                {/* Supporting Text - Enhanced */}
+                <p className={`text-sm md:text-base lg:text-lg text-neutral-gray/80 mb-8 leading-relaxed animate-slide-up ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`} style={{ animationDelay: '0.4s' }}>
                   {t.hero.supportText}
                 </p>
 
                 {/* CTAs - Enhanced with Micro-interactions & Functional */}
-                <div className="flex flex-col sm:flex-row gap-3 mb-10 animate-slide-up" style={{ animationDelay: '0.6s' }}>
+                <div className={`flex flex-col sm:flex-row gap-3 mb-10 animate-slide-up ${lang === 'en' ? 'justify-start' : 'justify-end'} sm:${lang === 'en' ? 'justify-start' : 'justify-end'}`} style={{ animationDelay: '0.6s' }}>
                   <button 
                     onClick={() => scrollToSection(2)}
-                    className={`group relative px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white font-semibold text-base transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 flex items-center justify-center gap-2 overflow-hidden ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}
+                    className={`group relative px-6 py-3 rounded-xl bg-gradient-to-r from-primary to-primary/90 hover:from-primary/90 hover:to-primary text-white font-semibold text-base transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 flex items-center ${lang === 'ar' ? 'justify-center gap-2' : 'justify-center gap-2'} overflow-hidden ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}
                   >
                     {/* Shimmer Effect on Hover */}
-                    <div className="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent" />
+                    <div className={`absolute inset-0 ${lang === 'ar' ? '-translate-x-full group-hover:translate-x-full' : 'translate-x-full group-hover:-translate-x-full'} transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent`} />
                     <span className="relative z-10">{t.hero.cta1}</span>
-                    <svg className={`relative z-10 w-5 h-5 transition-all duration-300 group-hover:translate-x-1 ${lang === 'ar' ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg className={`relative z-10 w-5 h-5 transition-all duration-300 ${lang === 'ar' ? 'group-hover:-translate-x-1' : 'group-hover:translate-x-1'} ${lang === 'ar' ? '' : 'rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                     </svg>
                     {/* Pulse ring on hover */}
@@ -493,62 +495,69 @@ const BuniahScrollPage = () => {
                   </button>
                 </div>
 
-                {/* Trust Indicators - Added */}
-                <div className="flex flex-wrap items-center justify-center gap-6 mb-8 animate-slide-up" style={{ animationDelay: '0.75s' }}>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-primary/10 shadow-sm">
-                    <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {/* Trust Indicators - Enhanced with Dynamic Effects */}
+                <div className={`flex flex-wrap items-center gap-6 mb-8 animate-slide-up ${lang === 'en' ? 'justify-start' : 'justify-center'}`} style={{ animationDelay: '0.75s' }}>
+                  <div className="group flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-primary/10 shadow-sm hover-lift hover-glow transition-all duration-300 cursor-pointer">
+                    <svg className="w-5 h-5 text-green-600 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
                     </svg>
-                    <span className={`text-xs font-semibold text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <span className={`text-xs font-semibold text-dark-blue transition-colors duration-300 group-hover:text-primary ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'مرخصة رسمياً' : 'Officially Licensed'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-accent-teal/10 shadow-sm">
-                    <svg className="w-5 h-5 text-accent-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="group flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-accent-teal/10 shadow-sm hover-lift hover-glow transition-all duration-300 cursor-pointer">
+                    <svg className="w-5 h-5 text-accent-teal transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                     </svg>
-                    <span className={`text-xs font-semibold text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <span className={`text-xs font-semibold text-dark-blue transition-colors duration-300 group-hover:text-accent-teal ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'رؤية 2030' : 'Vision 2030'}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-primary/10 shadow-sm">
-                    <svg className="w-5 h-5 text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <div className="group flex items-center gap-2 px-4 py-2 bg-white/80 backdrop-blur-sm rounded-lg border border-primary/10 shadow-sm hover-lift hover-glow transition-all duration-300 cursor-pointer">
+                    <svg className="w-5 h-5 text-primary transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
-                    <span className={`text-xs font-semibold text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <span className={`text-xs font-semibold text-dark-blue transition-colors duration-300 group-hover:text-primary ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'غير ربحية' : 'Non-Profit'}
                     </span>
                   </div>
                 </div>
 
-                {/* Stats - Enhanced with animations & Better content */}
+                {/* Stats - Enhanced with Dynamic Animations */}
                 <div className="grid grid-cols-3 gap-4 pt-6 border-t border-neutral-gray/20 animate-slide-up" style={{ animationDelay: '0.85s' }}>
-                  <div className="text-center group">
-                    <div className={`text-2xl md:text-3xl font-bold text-primary mb-1 transition-transform duration-300 group-hover:scale-110 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>15+</div>
-                    <div className={`text-xs md:text-sm text-neutral-gray ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  <div className="text-center group hover-lift">
+                    <div className={`text-2xl md:text-3xl font-bold text-primary mb-1 transition-all duration-300 group-hover:scale-125 group-hover:text-accent-teal ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                      <span className="inline-block animate-bounce-slow">3</span>
+                    </div>
+                    <div className={`text-xs md:text-sm text-neutral-gray transition-colors duration-300 group-hover:text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'برنامج تدريبي' : 'Training Programs'}
                     </div>
                   </div>
-                  <div className="text-center group">
-                    <div className={`text-2xl md:text-3xl font-bold text-accent-teal mb-1 transition-transform duration-300 group-hover:scale-110 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>500+</div>
-                    <div className={`text-xs md:text-sm text-neutral-gray ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  <div className="text-center group hover-lift">
+                    <div className={`text-2xl md:text-3xl font-bold text-accent-teal mb-1 transition-all duration-300 group-hover:scale-125 group-hover:text-primary ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                      <span className="inline-block animate-bounce-slow" style={{ animationDelay: '0.2s' }}>200</span>
+                    </div>
+                    <div className={`text-xs md:text-sm text-neutral-gray transition-colors duration-300 group-hover:text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'ساعة تدريب' : 'Training Hours'}
                     </div>
                   </div>
-                  <div className="text-center group">
-                    <div className={`text-2xl md:text-3xl font-bold text-primary mb-1 transition-transform duration-300 group-hover:scale-110 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>6+</div>
-                    <div className={`text-xs md:text-sm text-neutral-gray ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  <div className="text-center group hover-lift">
+                    <div className={`text-2xl md:text-3xl font-bold text-primary mb-1 transition-all duration-300 group-hover:scale-125 group-hover:text-accent-teal ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                      <span className="inline-block animate-bounce-slow" style={{ animationDelay: '0.4s' }}>4</span>
+                    </div>
+                    <div className={`text-xs md:text-sm text-neutral-gray transition-colors duration-300 group-hover:text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                       {lang === 'ar' ? 'شريك استراتيجي' : 'Strategic Partners'}
                     </div>
                   </div>
                 </div>
               </div>
 
-              {/* Right Visual - Luxury 3D AI Brain Concept */}
+              {/* Right Visual - Luxury 3D AI Brain Concept - Enhanced */}
               <div className={`relative ${lang === 'en' ? 'lg:order-1' : ''}`}>
                 <div className="relative w-full max-w-xl mx-auto aspect-square">
-                  {/* Ambient Glow */}
-                  <div className="absolute inset-0 bg-gradient-to-br from-primary/30 via-accent-teal/30 to-primary/30 rounded-full blur-3xl animate-pulse" />
+                  {/* Enhanced Ambient Glow */}
+                  <div className="absolute inset-0 bg-gradient-to-br from-primary/40 via-accent-teal/40 to-primary/40 rounded-full blur-3xl animate-pulse opacity-60" />
+                  <div className="absolute inset-0 bg-gradient-to-tr from-accent-teal/30 via-primary/30 to-accent-teal/30 rounded-full blur-2xl animate-pulse opacity-40" style={{ animationDelay: '1s' }} />
                   
                   {/* Expanding Waves */}
                   {[1, 2, 3, 4, 5].map((wave) => (
@@ -611,298 +620,34 @@ const BuniahScrollPage = () => {
                           }} />
                         </div>
 
-                        {/* Holographic AI Brain Visualization */}
+                        {/* Center Circle with Star - Enhanced */}
                         <div className="absolute inset-0 flex items-center justify-center p-8">
-                          {/* Center Core - Pulsing */}
-                          <div className="relative w-32 h-32 md:w-40 md:h-40">
-                            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary to-accent-teal opacity-80 animate-pulse" />
-                            <div className="absolute inset-2 rounded-full bg-gradient-to-tr from-accent-teal to-primary opacity-60 animate-pulse" style={{ animationDelay: '0.5s' }} />
-                            <div className="absolute inset-4 rounded-full bg-white/90 backdrop-blur-xl flex items-center justify-center">
-                              <svg className="w-16 h-16 md:w-20 md:h-20 text-primary" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+                          {/* Center Circle - Enhanced with better visibility */}
+                          <div className="relative w-32 h-32 md:w-40 md:h-40 lg:w-48 lg:h-48">
+                            {/* Outer Glow Ring */}
+                            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary/50 to-accent-teal/50 blur-xl animate-pulse" />
+                            
+                            {/* Main Circle Layers */}
+                            <div className="absolute inset-0 rounded-full bg-gradient-to-br from-primary via-primary/90 to-accent-teal opacity-90 animate-pulse shadow-2xl shadow-primary/50" />
+                            <div className="absolute inset-2 rounded-full bg-gradient-to-tr from-accent-teal via-accent-teal/80 to-primary opacity-70 animate-pulse" style={{ animationDelay: '0.5s' }} />
+                            <div className="absolute inset-4 rounded-full bg-gradient-to-br from-white to-white/95 backdrop-blur-xl flex items-center justify-center shadow-inner border-2 border-primary/20">
+                              {/* Star Icon - Enhanced */}
+                              <svg className="w-12 h-12 md:w-16 md:h-16 lg:w-20 lg:h-20 text-primary drop-shadow-lg" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
                                 <path strokeLinecap="round" strokeLinejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456zM16.894 20.567L16.5 21.75l-.394-1.183a2.25 2.25 0 00-1.423-1.423L13.5 18.75l1.183-.394a2.25 2.25 0 001.423-1.423l.394-1.183.394 1.183a2.25 2.25 0 001.423 1.423l1.183.394-1.183.394a2.25 2.25 0 00-1.423 1.423z" />
                               </svg>
                             </div>
                             
-                            {/* Orbiting Particles */}
-                            {[0, 60, 120, 180, 240, 300].map((angle, idx) => (
-                              <div
-                                key={angle}
-                                className="absolute top-1/2 left-1/2 w-full h-full -translate-x-1/2 -translate-y-1/2"
-                                style={{
-                                  animation: `spin ${8 + idx}s linear infinite`,
-                                  animationDelay: `${idx * 0.3}s`,
-                                }}
-                              >
-                                <div 
-                                  className="absolute top-0 left-1/2 w-3 h-3 -ml-1.5 rounded-full bg-gradient-to-r from-primary to-accent-teal shadow-lg"
-                                  style={{
-                                    boxShadow: '0 0 15px rgba(29, 95, 228, 0.8)',
-                                  }}
-                                />
-                              </div>
-                            ))}
+                            {/* Rotating Border Effect */}
+                            <div className="absolute inset-0 rounded-full border-2 border-transparent" style={{
+                              background: 'conic-gradient(from 0deg, transparent, rgba(29, 95, 228, 0.3), transparent)',
+                              animation: 'spin 8s linear infinite',
+                            }} />
                           </div>
-                        </div>
-
-                        {/* Data Flow Lines */}
-                        <div className="absolute inset-0 overflow-hidden">
-                          {[...Array(8)].map((_, i) => (
-                            <div
-                              key={i}
-                              className="absolute h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent"
-                              style={{
-                                top: `${(i + 1) * 12}%`,
-                                left: '-100%',
-                                width: '200%',
-                                animation: `flowRight ${3 + i * 0.5}s ease-in-out infinite`,
-                                animationDelay: `${i * 0.3}s`,
-                              }}
-                            />
-                          ))}
-                        </div>
-
-                        {/* Corner Tech Elements */}
-                        <div className="absolute top-0 left-0 w-20 h-20 border-t-4 border-l-4 border-primary/50 rounded-tl-3xl" 
-                          style={{ animation: 'cornerPulse 2s ease-in-out infinite' }} 
-                        />
-                        <div className="absolute top-0 right-0 w-20 h-20 border-t-4 border-r-4 border-accent-teal/50 rounded-tr-3xl" 
-                          style={{ animation: 'cornerPulse 2s ease-in-out infinite', animationDelay: '0.5s' }} 
-                        />
-                        <div className="absolute bottom-0 left-0 w-20 h-20 border-b-4 border-l-4 border-accent-teal/50 rounded-bl-3xl" 
-                          style={{ animation: 'cornerPulse 2s ease-in-out infinite', animationDelay: '1s' }} 
-                        />
-                        <div className="absolute bottom-0 right-0 w-20 h-20 border-b-4 border-r-4 border-primary/50 rounded-br-3xl" 
-                          style={{ animation: 'cornerPulse 2s ease-in-out infinite', animationDelay: '1.5s' }} 
-                        />
-
-                        {/* Scanning Lines */}
-                        <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-                          <div className="absolute inset-0 w-full h-1 bg-gradient-to-r from-transparent via-accent-teal/50 to-transparent" 
-                            style={{ animation: 'scan 4s ease-in-out infinite' }} 
-                          />
-                          <div className="absolute inset-0 w-1 h-full bg-gradient-to-b from-transparent via-primary/50 to-transparent" 
-                            style={{ animation: 'scanHorizontal 5s ease-in-out infinite' }} 
-                          />
                         </div>
                       </div>
 
-                      {/* Floating Data Nodes Around */}
-                      {[
-                        { top: '10%', left: '10%', delay: 0 },
-                        { top: '15%', right: '15%', delay: 1 },
-                        { bottom: '20%', left: '15%', delay: 2 },
-                        { bottom: '15%', right: '10%', delay: 1.5 },
-                      ].map((pos, idx) => (
-                        <div
-                          key={idx}
-                          className="absolute w-16 h-16 md:w-20 md:h-20 rounded-xl bg-white/10 backdrop-blur-xl border border-white/20 flex items-center justify-center shadow-xl"
-                          style={{
-                            ...pos,
-                            animation: 'float 4s ease-in-out infinite',
-                            animationDelay: `${pos.delay}s`,
-                          }}
-                        >
-                          <div className="text-2xl md:text-3xl">
-                            {['🤖', '📊', '💡', '🚀'][idx]}
-                          </div>
-                        </div>
-                      ))}
                     </div>
 
-                    {/* Additional Animations */}
-                    <style>{`
-                      @keyframes floatSlow {
-                        0%, 100% { transform: translateY(0px); }
-                        50% { transform: translateY(-15px); }
-                      }
-                      
-                      @keyframes cornerPulse {
-                        0%, 100% { opacity: 0.4; transform: scale(1); }
-                        50% { opacity: 1; transform: scale(1.1); }
-                      }
-                      
-                      @keyframes scanHorizontal {
-                        0% { transform: translateX(-100%); }
-                        100% { transform: translateX(100%); }
-                      }
-                      
-                      @keyframes rotate360 {
-                        from { transform: rotate(0deg); }
-                        to { transform: rotate(360deg); }
-                      }
-                      
-                      @keyframes orbitLogo {
-                        from { transform: translate(-50%, -50%) rotate(0deg) translateX(60px) rotate(0deg); }
-                        to { transform: translate(-50%, -50%) rotate(360deg) translateX(60px) rotate(-360deg); }
-                      }
-                      
-                      @keyframes shimmer {
-                        0% { transform: translateX(-100%); }
-                        100% { transform: translateX(100%); }
-                      }
-                    `}</style>
-
-                    {/* Floating Data Nodes - Enhanced with Motion */}
-                    {[
-                      { angle: 0, icon: 'AI', color: 'primary', title: lang === 'ar' ? 'ذكاء اصطناعي' : 'Artificial Intelligence', bgColor: 'rgba(29, 95, 228, 0.05)' },
-                      { angle: 90, icon: 'DATA', color: 'accent-teal', title: lang === 'ar' ? 'تحليل البيانات' : 'Data Analytics', bgColor: 'rgba(27, 191, 155, 0.05)' },
-                      { angle: 180, icon: 'ML', color: 'primary', title: lang === 'ar' ? 'تعلم آلي' : 'Machine Learning', bgColor: 'rgba(29, 95, 228, 0.05)' },
-                      { angle: 270, icon: 'IOT', color: 'accent-teal', title: lang === 'ar' ? 'إنترنت الأشياء' : 'Internet of Things', bgColor: 'rgba(27, 191, 155, 0.05)' },
-                    ].map((node, idx) => {
-                      const radius = 200;
-                      const radian = ((node.angle - 90) * Math.PI) / 180;
-                      const x = Math.cos(radian) * radius;
-                      const y = Math.sin(radian) * radius;
-                      
-                      return (
-                        <div
-                          key={idx}
-                          className="absolute top-1/2 left-1/2"
-                          style={{
-                            transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
-                            animation: `float 3s ease-in-out infinite`,
-                            animationDelay: `${idx * 0.5}s`,
-                          }}
-                        >
-                          {/* Animated Connection Line with Pulse */}
-                          <div 
-                            className="absolute top-1/2 left-1/2 h-0.5 pointer-events-none"
-                            style={{
-                              width: `${radius}px`,
-                              transformOrigin: 'left center',
-                              transform: `translate(-100%, -50%) rotate(${node.angle - 90 + 180}deg)`,
-                              background: `linear-gradient(to right, ${node.color === 'primary' ? 'rgba(29, 95, 228, 0.4)' : 'rgba(27, 191, 155, 0.4)'}, transparent)`,
-                              animation: `connectionPulse 2s ease-in-out infinite`,
-                              animationDelay: `${idx * 0.3}s`,
-                            }}
-                          />
-
-                          {/* Energy Particles Moving Along Line */}
-                          {[...Array(3)].map((_, pIdx) => (
-                            <div
-                              key={pIdx}
-                              className={`absolute top-1/2 left-1/2 w-1.5 h-1.5 rounded-full ${node.color === 'primary' ? 'bg-primary' : 'bg-accent-teal'} pointer-events-none`}
-                              style={{
-                                transformOrigin: 'left center',
-                                transform: `translate(-100%, -50%) rotate(${node.angle - 90 + 180}deg)`,
-                                animation: `particleTravel 2s ease-in-out infinite`,
-                                animationDelay: `${idx * 0.3 + pIdx * 0.6}s`,
-                                filter: `drop-shadow(0 0 4px ${node.color === 'primary' ? '#1D5FE4' : '#1BBF9B'})`,
-                              }}
-                            />
-                          ))}
-
-                          {/* Node Card - Enhanced */}
-                          <div className="group cursor-pointer">
-                            <div 
-                              className={`relative w-24 h-24 rounded-2xl bg-white/95 backdrop-blur-xl shadow-xl border-2 ${node.color === 'primary' ? 'border-primary/30 hover:border-primary' : 'border-accent-teal/30 hover:border-accent-teal'} flex flex-col items-center justify-center gap-1 transition-all duration-300 hover:scale-110 hover:shadow-2xl overflow-hidden`}
-                              style={{
-                                animation: `cardFloat 2s ease-in-out infinite`,
-                                animationDelay: `${idx * 0.2}s`,
-                              }}
-                            >
-                              {/* Animated Background Gradient */}
-                              <div 
-                                className="absolute inset-0 rounded-2xl opacity-100 group-hover:opacity-100 transition-opacity duration-300"
-                                style={{
-                                  background: `linear-gradient(135deg, ${node.bgColor}, transparent)`,
-                                  animation: `bgShift 3s ease-in-out infinite`,
-                                }}
-                              />
-                              
-                              {/* Shimmer Effect on Hover */}
-                              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/30 to-transparent translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1000" />
-
-                              {/* Icon with Glow */}
-                              <div className={`relative ${node.color === 'primary' ? 'text-primary' : 'text-accent-teal'} font-bold text-lg font-english z-10`}
-                                style={{
-                                  filter: `drop-shadow(0 0 8px ${node.color === 'primary' ? '#1D5FE4' : '#1BBF9B'})`,
-                                  animation: `iconPulse 2s ease-in-out infinite`,
-                                  animationDelay: `${idx * 0.25}s`,
-                                }}
-                              >
-                                {node.icon}
-                              </div>
-                              
-                              {/* Title */}
-                              <div className={`text-xs text-center px-2 text-dark-blue font-bold leading-tight z-10 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
-                                {node.title}
-                              </div>
-
-                              {/* Animated Corner Accents */}
-                              <div className={`absolute top-1 right-1 w-2 h-2 rounded-full ${node.color === 'primary' ? 'bg-primary' : 'bg-accent-teal'}`}
-                                style={{
-                                  animation: `pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite`,
-                                  boxShadow: `0 0 10px ${node.color === 'primary' ? '#1D5FE4' : '#1BBF9B'}`,
-                                }}
-                              />
-                              <div className={`absolute bottom-1 left-1 w-1.5 h-1.5 rounded-full ${node.color === 'primary' ? 'bg-primary/50' : 'bg-accent-teal/50'} animate-ping`} />
-
-                              {/* Rotating Border Effect */}
-                              <div 
-                                className="absolute inset-0 rounded-2xl pointer-events-none group-hover:opacity-20 transition-opacity duration-300"
-                                style={{
-                                  background: `conic-gradient(from 0deg, transparent, ${node.color === 'primary' ? '#1D5FE4' : '#1BBF9B'}, transparent)`,
-                                  animation: `rotate360 3s linear infinite`,
-                                  opacity: 0,
-                                }}
-                              />
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-
-                    {/* Additional Node Animations */}
-                    <style>{`
-                      @keyframes connectionPulse {
-                        0%, 100% { opacity: 0.4; }
-                        50% { opacity: 1; }
-                      }
-                      
-                      @keyframes particleTravel {
-                        0% { transform: translate(-100%, -50%) rotate(var(--angle)) translateX(0); opacity: 0; }
-                        20% { opacity: 1; }
-                        80% { opacity: 1; }
-                        100% { transform: translate(-100%, -50%) rotate(var(--angle)) translateX(200px); opacity: 0; }
-                      }
-                      
-                      @keyframes cardFloat {
-                        0%, 100% { transform: translateY(0px) rotate(0deg); }
-                        50% { transform: translateY(-8px) rotate(2deg); }
-                      }
-                      
-                      @keyframes bgShift {
-                        0%, 100% { transform: translateX(-10%) translateY(-10%); }
-                        50% { transform: translateX(10%) translateY(10%); }
-                      }
-                      
-                      @keyframes iconPulse {
-                        0%, 100% { transform: scale(1); }
-                        50% { transform: scale(1.1); }
-                      }
-                    `}</style>
-
-                    {/* Orbiting Mini Particles */}
-                    {[...Array(8)].map((_, idx) => {
-                      const angle = (idx * 45);
-                      const radius = 160;
-                      const radian = ((angle - 90) * Math.PI) / 180;
-                      const x = Math.cos(radian) * radius;
-                      const y = Math.sin(radian) * radius;
-                      
-                      return (
-                        <div
-                          key={idx}
-                          className="absolute top-1/2 left-1/2 w-2 h-2 rounded-full bg-gradient-to-br from-primary to-accent-teal opacity-40"
-                          style={{
-                            transform: `translate(-50%, -50%) translate(${x}px, ${y}px)`,
-                            animation: `orbit 15s linear infinite`,
-                            animationDelay: `${idx * 0.5}s`,
-                          }}
-                        />
-                      );
-                    })}
                   </div>
                 </div>
               </div>
@@ -953,9 +698,9 @@ const BuniahScrollPage = () => {
           <div className="max-w-6xl mx-auto relative z-10 py-16 md:py-20">
             <div className="grid lg:grid-cols-2 gap-10 md:gap-12 items-center">
               {/* Left: Content */}
-              <div className={lang === 'en' ? 'lg:order-2' : ''}>
+              <div className={`${lang === 'en' ? 'lg:order-2' : ''} ${lang === 'en' ? 'text-left' : 'text-right'}`}>
                 {/* Premium Icon Badge - Larger */}
-                <div className="inline-flex items-center gap-4 mb-10 md:mb-12 px-6 py-3.5 bg-white/95 backdrop-blur-xl rounded-full border border-primary/10 shadow-xl">
+                <div className={`inline-flex items-center gap-4 mb-10 md:mb-12 px-6 py-3.5 bg-white/95 backdrop-blur-xl rounded-full border border-primary/10 shadow-xl ${lang === 'en' ? 'flex-row' : 'flex-row-reverse'}`}>
                   <div className="relative">
                     <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-primary to-accent-teal flex items-center justify-center">
                       <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -969,11 +714,11 @@ const BuniahScrollPage = () => {
                   </span>
                 </div>
 
-                <h2 className={`text-2xl md:text-3xl lg:text-4xl font-bold text-dark-blue mb-5 md:mb-6 leading-tight tracking-tight ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                <h2 className={`text-2xl md:text-3xl lg:text-4xl font-bold text-dark-blue mb-5 md:mb-6 leading-tight tracking-tight ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                   {t.intro.title}
                 </h2>
                 
-                <p className={`text-base md:text-lg text-neutral-gray/80 leading-relaxed mb-6 md:mb-8 max-w-2xl ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                <p className={`text-base md:text-lg text-neutral-gray/80 leading-relaxed mb-6 md:mb-8 max-w-2xl ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                   {t.intro.text}
                 </p>
 
@@ -984,8 +729,8 @@ const BuniahScrollPage = () => {
                     { icon: '📊', label: lang === 'ar' ? 'تحليل البيانات' : 'Data Analytics', color: 'accent-teal' },
                     { icon: '🎯', label: lang === 'ar' ? 'رؤية 2030' : 'Vision 2030', color: 'primary' },
                   ].map((item, idx) => (
-                    <div key={idx} className="flex items-center gap-5 md:gap-6 group">
-                      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-${item.color}/10 backdrop-blur-sm flex items-center justify-center text-3xl md:text-4xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 border border-${item.color}/20`}>
+                    <div key={idx} className={`flex items-center gap-5 md:gap-6 group ${lang === 'ar' ? 'flex-row' : 'flex-row'}`}>
+                      <div className={`w-16 h-16 md:w-20 md:h-20 rounded-2xl bg-${item.color}/10 backdrop-blur-sm flex items-center justify-center text-3xl md:text-4xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-500 border border-${item.color}/20 flex-shrink-0`}>
                         {item.icon}
                       </div>
                       <span className={`text-xl md:text-2xl lg:text-3xl font-bold text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
@@ -1145,6 +890,15 @@ const BuniahScrollPage = () => {
               from { transform: rotate(0deg) translateX(140px) rotate(0deg); }
               to { transform: rotate(360deg) translateX(140px) rotate(-360deg); }
             }
+            
+            @keyframes orbitSmooth {
+              from { 
+                transform: translate(-50%, -50%) translate(160px, 0) rotate(0deg);
+              }
+              to { 
+                transform: translate(-50%, -50%) translate(160px, 0) rotate(360deg);
+              }
+            }
           `}</style>
         </section>
 
@@ -1201,8 +955,12 @@ const BuniahScrollPage = () => {
                     {/* AI Hands Image */}
                     <img 
                       src="/hands-holding-neon-sign.jpg" 
-                      alt="AI Technology - Hands exchanging intelligence" 
+                      alt={lang === 'ar' ? 'تقنيات الذكاء الاصطناعي - تبادل المعرفة والذكاء' : 'AI Technology - Hands exchanging intelligence'} 
                       className="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700"
+                      loading="lazy"
+                      decoding="async"
+                      width="800"
+                      height="600"
                     />
                     
                     {/* Overlay Gradient */}
@@ -1212,7 +970,14 @@ const BuniahScrollPage = () => {
                     <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8">
                       <div className="flex items-center gap-3 mb-3">
                         <div className="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center border border-white/30">
-                          <img src="/cropped-Layer-2.png" alt="Bunya Logo" className="w-8 h-8" />
+                          <img 
+                            src="/cropped-Layer-2.png" 
+                            alt={lang === 'ar' ? 'شعار جمعية بُنية' : 'Bunya Association Logo'} 
+                            className="w-8 h-8"
+                            loading="eager"
+                            width="32"
+                            height="32"
+                          />
                         </div>
                         <div>
                           <h3 className={`text-xl md:text-2xl font-bold text-white ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
@@ -1363,11 +1128,11 @@ const BuniahScrollPage = () => {
           </div>
         </section>
 
-        {/* Section 4: VISION & MISSION - Premium Luxurious Design */}
+        {/* Section 4: VISION & MISSION - Premium Luxurious Design - Full Width */}
         <section
           ref={visionRef}
           id="vision"
-          className="min-h-screen snap-start flex items-center justify-center px-6 md:px-12 lg:px-16 py-16 md:py-20 bg-gradient-to-br from-light-blue/10 via-white to-white relative overflow-hidden"
+          className="min-h-screen snap-start flex items-center justify-center px-4 md:px-6 lg:px-8 py-16 md:py-20 bg-gradient-to-br from-light-blue/10 via-white to-white relative overflow-hidden"
         >
           {/* Animated Geometric Background */}
           <div className="absolute inset-0 opacity-[0.03]">
@@ -1397,7 +1162,7 @@ const BuniahScrollPage = () => {
             ))}
           </div>
 
-          <div className="max-w-6xl mx-auto w-full relative z-10">
+          <div className="w-full max-w-full mx-auto relative z-10">
             {/* Premium Section Header */}
             <div className="text-center mb-10 md:mb-12">
               <div className="inline-flex items-center gap-3 px-5 py-2.5 mb-6 bg-white/95 backdrop-blur-xl rounded-full border border-primary/10 shadow-xl">
@@ -1410,24 +1175,18 @@ const BuniahScrollPage = () => {
                   {lang === 'ar' ? 'نحو مستقبل أفضل' : 'Towards a Better Future'}
                 </span>
               </div>
-
-              <h2 className={`text-2xl md:text-3xl lg:text-4xl font-bold mb-4 leading-tight tracking-tight ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
-                <span className="bg-gradient-to-r from-dark-blue via-primary to-accent-teal bg-clip-text text-transparent">
-                  {t.vision.title}
-                </span>
-              </h2>
             </div>
 
-            <div className="grid md:grid-cols-2 gap-10 md:gap-12 lg:gap-16">
+            <div className="grid md:grid-cols-2 gap-6 md:gap-8 lg:gap-10">
               {/* Vision Card - Compact & Professional */}
-              <div className="group relative">
+              <div className="group relative flex flex-col h-full">
                 {/* Subtle Shadow */}
                 <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-primary/5 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 
                 {/* Main Card */}
-                <div className="relative rounded-2xl bg-white/90 backdrop-blur-xl border border-primary/20 shadow-lg group-hover:shadow-xl transition-all duration-300 overflow-hidden">
+                <div className="relative rounded-2xl bg-white/90 backdrop-blur-xl border border-primary/20 shadow-lg group-hover:shadow-xl group-hover:border-primary/40 transition-all duration-500 overflow-hidden flex flex-col h-full hover-lift">
                   {/* Image Section - Compact */}
-                  <div className="relative h-40 overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-dark-blue">
+                  <div className="relative h-40 overflow-hidden bg-gradient-to-br from-primary via-primary/95 to-dark-blue group-hover:from-primary/90 group-hover:via-primary group-hover:to-dark-blue transition-all duration-500">
                     {/* Professional Pattern */}
                     <div className="absolute inset-0 opacity-10">
                       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -1443,10 +1202,10 @@ const BuniahScrollPage = () => {
                     </div>
 
                     <div className="absolute inset-0 flex items-center justify-center">
-                      {/* Professional Eye Icon - Compact */}
-                      <div className="relative">
-                        <div className="w-20 h-20 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl">
-                          <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      {/* Professional Eye Icon - Compact with Dynamic Animation */}
+                      <div className="relative group-hover:scale-110 transition-transform duration-500">
+                        <div className="w-20 h-20 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl group-hover:shadow-2xl group-hover:bg-white/20 transition-all duration-500">
+                          <svg className="w-10 h-10 text-white group-hover:scale-110 transition-transform duration-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             <path strokeLinecap="round" strokeLinejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
                           </svg>
@@ -1464,22 +1223,22 @@ const BuniahScrollPage = () => {
                   </div>
 
                   {/* Content Section - Compact */}
-                  <div className="relative p-5 md:p-6">
+                  <div className="relative p-5 md:p-6 flex-1 flex flex-col">
                     {/* Badge */}
-                    <div className="absolute -top-4 left-6 px-3 py-1.5 bg-gradient-to-r from-primary to-primary/90 rounded-lg shadow-md">
+                    <div className={`absolute -top-4 ${lang === 'ar' ? 'left-6' : 'right-6'} px-3 py-1.5 bg-gradient-to-r from-primary to-primary/90 rounded-lg shadow-md`}>
                       <span className="text-xs font-bold text-white font-english">Vision</span>
                     </div>
 
-                    <h3 className={`text-xl md:text-2xl font-bold text-dark-blue mb-3 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <h3 className={`text-xl md:text-2xl font-bold text-dark-blue mb-3 group-hover:text-primary transition-colors duration-300 ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                       {t.vision.visionTitle}
                     </h3>
                     
-                    <p className={`text-base text-neutral-gray leading-relaxed mb-4 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <p className={`text-base text-neutral-gray leading-relaxed mb-4 flex-1 group-hover:text-neutral-gray/90 transition-colors duration-300 ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                       {t.vision.visionText}
                     </p>
 
                     {/* Professional Features - Compact */}
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className={`flex items-center gap-2 flex-wrap ${lang === 'en' ? 'justify-start' : 'justify-end'}`}>
                       {[
                         { 
                           svg: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
@@ -1494,9 +1253,9 @@ const BuniahScrollPage = () => {
                           label: lang === 'ar' ? 'نمو مستدام' : 'Growth'
                         },
                       ].map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary/5 rounded-md border border-primary/20">
-                          <div className="text-primary">{item.svg}</div>
-                          <span className={`text-xs font-semibold text-primary ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>{item.label}</span>
+                        <div key={idx} className={`group/item flex items-center gap-1.5 px-3 py-1.5 bg-primary/5 rounded-md border border-primary/20 hover:bg-primary/10 hover:border-primary/40 hover:scale-105 transition-all duration-300 cursor-pointer ${lang === 'ar' ? 'flex-row-reverse' : 'flex-row'}`}>
+                          <div className="text-primary group-hover/item:scale-110 group-hover/item:rotate-6 transition-transform duration-300">{item.svg}</div>
+                          <span className={`text-xs font-semibold text-primary group-hover/item:text-primary/90 transition-colors duration-300 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>{item.label}</span>
                         </div>
                       ))}
                     </div>
@@ -1505,14 +1264,14 @@ const BuniahScrollPage = () => {
               </div>
 
               {/* Mission Card - Compact & Professional */}
-              <div className="group relative">
+              <div className="group relative flex flex-col h-full">
                 {/* Subtle Shadow */}
                 <div className="absolute inset-0 bg-gradient-to-br from-accent-teal/20 to-accent-teal/5 rounded-2xl blur-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                 
                 {/* Main Card */}
-                <div className="relative rounded-2xl bg-white/90 backdrop-blur-xl border border-accent-teal/20 shadow-lg group-hover:shadow-xl transition-all duration-300 overflow-hidden">
+                <div className="relative rounded-2xl bg-white/90 backdrop-blur-xl border border-accent-teal/20 shadow-lg group-hover:shadow-xl group-hover:border-accent-teal/40 transition-all duration-500 overflow-hidden flex flex-col h-full hover-lift">
                   {/* Image Section - Compact */}
-                  <div className="relative h-40 overflow-hidden bg-gradient-to-br from-accent-teal via-accent-teal/95 to-primary">
+                  <div className="relative h-40 overflow-hidden bg-gradient-to-br from-accent-teal via-accent-teal/95 to-primary group-hover:from-accent-teal/90 group-hover:via-accent-teal group-hover:to-primary/90 transition-all duration-500">
                     {/* Professional Hexagon Pattern */}
                     <div className="absolute inset-0 opacity-10">
                       <svg className="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -1527,10 +1286,10 @@ const BuniahScrollPage = () => {
                     </div>
 
                     <div className="absolute inset-0 flex items-center justify-center">
-                      {/* Professional Lightning Icon - Compact */}
-                      <div className="relative">
-                        <div className="w-20 h-20 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl">
-                          <svg className="w-11 h-11 text-white" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
+                      {/* Professional Lightning Icon - Compact with Dynamic Animation */}
+                      <div className="relative group-hover:scale-110 transition-transform duration-500">
+                        <div className="w-20 h-20 rounded-xl bg-white/15 backdrop-blur-md flex items-center justify-center border border-white/30 shadow-xl group-hover:shadow-2xl group-hover:bg-white/20 transition-all duration-500">
+                          <svg className="w-11 h-11 text-white group-hover:scale-110 group-hover:rotate-12 transition-all duration-300" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                           </svg>
                         </div>
@@ -1547,22 +1306,22 @@ const BuniahScrollPage = () => {
                   </div>
 
                   {/* Content Section - Compact */}
-                  <div className="relative p-5 md:p-6">
+                  <div className="relative p-5 md:p-6 flex-1 flex flex-col">
                     {/* Badge */}
-                    <div className="absolute -top-4 left-6 px-3 py-1.5 bg-gradient-to-r from-accent-teal to-accent-teal/90 rounded-lg shadow-md">
+                    <div className={`absolute -top-4 ${lang === 'ar' ? 'left-6' : 'right-6'} px-3 py-1.5 bg-gradient-to-r from-accent-teal to-accent-teal/90 rounded-lg shadow-md`}>
                       <span className="text-xs font-bold text-white font-english">Mission</span>
                     </div>
 
-                    <h3 className={`text-xl md:text-2xl font-bold text-dark-blue mb-3 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <h3 className={`text-xl md:text-2xl font-bold text-dark-blue mb-3 group-hover:text-accent-teal transition-colors duration-300 ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                       {t.vision.missionTitle}
                     </h3>
                     
-                    <p className={`text-base text-neutral-gray leading-relaxed mb-4 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                    <p className={`text-base text-neutral-gray leading-relaxed mb-4 flex-1 group-hover:text-neutral-gray/90 transition-colors duration-300 ${lang === 'ar' ? 'font-arabic text-right' : 'font-english text-left'}`}>
                       {t.vision.missionText}
                     </p>
 
                     {/* Professional Features - Compact */}
-                    <div className="flex items-center gap-2 flex-wrap">
+                    <div className={`flex items-center gap-2 flex-wrap ${lang === 'en' ? 'justify-start' : 'justify-end'}`}>
                       {[
                         { 
                           svg: <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>,
@@ -1577,9 +1336,9 @@ const BuniahScrollPage = () => {
                           label: lang === 'ar' ? 'شراكات' : 'Partnerships'
                         },
                       ].map((item, idx) => (
-                        <div key={idx} className="flex items-center gap-1.5 px-3 py-1.5 bg-accent-teal/5 rounded-md border border-accent-teal/20">
-                          <div className="text-accent-teal">{item.svg}</div>
-                          <span className={`text-xs font-semibold text-accent-teal ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>{item.label}</span>
+                        <div key={idx} className={`group/item flex items-center gap-1.5 px-3 py-1.5 bg-accent-teal/5 rounded-md border border-accent-teal/20 hover:bg-accent-teal/10 hover:border-accent-teal/40 hover:scale-105 transition-all duration-300 cursor-pointer ${lang === 'ar' ? 'flex-row-reverse' : 'flex-row'}`}>
+                          <div className="text-accent-teal group-hover/item:scale-110 group-hover/item:rotate-6 transition-transform duration-300">{item.svg}</div>
+                          <span className={`text-xs font-semibold text-accent-teal group-hover/item:text-accent-teal/90 transition-colors duration-300 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>{item.label}</span>
                         </div>
                       ))}
                     </div>
@@ -2189,9 +1948,14 @@ const BuniahScrollPage = () => {
                   {/* Image */}
                   <div className="relative h-56 bg-gradient-to-br from-primary/20 to-accent-teal/20 overflow-hidden">
                     <img
-                      src={`/${news.image}`}
-                      alt={news.title}
+                      src={news.image.startsWith('/') ? news.image : `/${news.image}`}
+                      alt={lang === 'ar' ? `صورة ${news.title}` : `${news.title} image`}
                       className="w-full h-full object-contain p-8 group-hover:scale-110 transition-transform duration-500"
+                      loading="lazy"
+                      decoding="async"
+                      onError={(e) => {
+                        (e.target as HTMLImageElement).style.display = 'none';
+                      }}
                     />
                     {/* Category Badge */}
                     <div className="absolute top-4 right-4">
@@ -2422,9 +2186,43 @@ const BuniahScrollPage = () => {
                     className="flex-shrink-0 w-56 h-36 mx-6 flex items-center justify-center bg-white rounded-3xl border-2 border-neutral-gray/10 hover:border-primary/30 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-110 group cursor-pointer"
                   >
                     <img
-                      src={`/${partner.logo}`}
-                      alt={partner.name}
+                      src={getImagePath(partner.logo)}
+                      alt={lang === 'ar' ? `شعار ${partner.name}` : `${partner.name} logo`}
                       className="max-w-[75%] max-h-[75%] object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      width="200"
+                      height="120"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        const originalSrc = target.src;
+                        const baseUrl = window.location.origin;
+                        const cleanLogo = partner.logo.startsWith('/') ? partner.logo.slice(1) : partner.logo;
+                        
+                        // Try alternative paths
+                        const alternativePaths = [
+                          `/${cleanLogo}`, // Root path
+                          cleanLogo, // Relative path
+                          `${baseUrl}/${cleanLogo}`, // Full URL
+                          `${baseUrl}/public/${cleanLogo}`, // Public folder
+                        ];
+                        
+                        let currentIndex = alternativePaths.indexOf(originalSrc.replace(baseUrl, '')) + 1;
+                        
+                        if (currentIndex < alternativePaths.length) {
+                          target.src = alternativePaths[currentIndex];
+                        } else {
+                          // All paths failed, show fallback
+                          target.style.display = 'none';
+                          const parent = target.parentElement;
+                          if (parent && !parent.querySelector('.fallback-text')) {
+                            const fallback = document.createElement('div');
+                            fallback.className = 'fallback-text text-primary font-bold text-sm text-center';
+                            fallback.textContent = partner.name;
+                            parent.appendChild(fallback);
+                          }
+                        }
+                      }}
                     />
                   </div>
                 ))}
@@ -2442,9 +2240,43 @@ const BuniahScrollPage = () => {
                     className="flex-shrink-0 w-56 h-36 mx-6 flex items-center justify-center bg-white rounded-3xl border-2 border-neutral-gray/10 hover:border-primary/30 shadow-lg hover:shadow-2xl transition-all duration-500 hover:scale-110 group cursor-pointer"
                   >
                     <img
-                      src={`/${partner.logo}`}
-                      alt={partner.name}
+                      src={getImagePath(partner.logo)}
+                      alt={lang === 'ar' ? `شعار ${partner.name}` : `${partner.name} logo`}
                       className="max-w-[75%] max-h-[75%] object-contain filter grayscale group-hover:grayscale-0 transition-all duration-500 group-hover:scale-105"
+                      loading="lazy"
+                      decoding="async"
+                      width="200"
+                      height="120"
+                      onError={(e) => {
+                        const target = e.target as HTMLImageElement;
+                        const originalSrc = target.src;
+                        const baseUrl = window.location.origin;
+                        const cleanLogo = partner.logo.startsWith('/') ? partner.logo.slice(1) : partner.logo;
+                        
+                        // Try alternative paths
+                        const alternativePaths = [
+                          `/${cleanLogo}`, // Root path
+                          cleanLogo, // Relative path
+                          `${baseUrl}/${cleanLogo}`, // Full URL
+                          `${baseUrl}/public/${cleanLogo}`, // Public folder
+                        ];
+                        
+                        let currentIndex = alternativePaths.indexOf(originalSrc.replace(baseUrl, '')) + 1;
+                        
+                        if (currentIndex < alternativePaths.length) {
+                          target.src = alternativePaths[currentIndex];
+                        } else {
+                          // All paths failed, show fallback
+                          target.style.display = 'none';
+                          const parent = target.parentElement;
+                          if (parent && !parent.querySelector('.fallback-text')) {
+                            const fallback = document.createElement('div');
+                            fallback.className = 'fallback-text text-primary font-bold text-sm text-center';
+                            fallback.textContent = partner.name;
+                            parent.appendChild(fallback);
+                          }
+                        }
+                      }}
                     />
                   </div>
                 ))}
@@ -2460,6 +2292,83 @@ const BuniahScrollPage = () => {
                 <span className={`text-lg font-bold text-dark-blue ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
                   {lang === 'ar' ? 'شريك استراتيجي' : 'Strategic Partners'}
                 </span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Section 12: PRESENTATION - Professional Presentation Slides */}
+        <section ref={presentationRef} id="presentation" className="min-h-screen snap-start flex items-center justify-center py-16 md:py-20 bg-gradient-to-br from-dark-blue via-primary/95 to-dark-blue relative overflow-hidden">
+          {/* Animated Background */}
+          <div className="absolute inset-0 opacity-10">
+            <div className="absolute inset-0" style={{
+              backgroundImage: `linear-gradient(${lang === 'ar' ? '90deg' : '-90deg'}, transparent 98%, #1BBF9B 98%), linear-gradient(0deg, transparent 98%, #1BBF9B 98%)`,
+              backgroundSize: '80px 80px',
+            }} />
+          </div>
+
+          {/* Floating Particles */}
+          <div className="absolute inset-0 pointer-events-none">
+            {[...Array(20)].map((_, i) => (
+              <div
+                key={i}
+                className={`absolute w-1.5 h-1.5 ${i % 3 === 0 ? 'bg-primary' : i % 3 === 1 ? 'bg-accent-teal' : 'bg-white'} rounded-full opacity-40`}
+                style={{
+                  top: `${Math.random() * 100}%`,
+                  left: `${Math.random() * 100}%`,
+                  animation: `float ${6 + Math.random() * 6}s infinite ease-in-out`,
+                  animationDelay: `${Math.random() * 3}s`,
+                }}
+              />
+            ))}
+          </div>
+
+          <div className="max-w-7xl mx-auto px-4 md:px-6 lg:px-8 relative z-10 w-full">
+            {/* Header */}
+            <div className="text-center mb-10 md:mb-12">
+              <div className="inline-flex items-center gap-3 px-5 py-2.5 mb-6 bg-white/10 backdrop-blur-xl rounded-full border border-white/20 shadow-xl">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-accent-teal to-primary flex items-center justify-center">
+                  <svg className="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+                <span className={`text-base md:text-lg font-bold text-white ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  {lang === 'ar' ? 'عرض تقديمي شامل' : 'Comprehensive Presentation'}
+                </span>
+              </div>
+              <h2 className={`text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-4 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                {lang === 'ar' ? 'جمعية بُنية للذكاء الاصطناعي والبيانات' : 'Bunya Association for AI and Data'}
+              </h2>
+              <p className={`text-lg md:text-xl text-white/80 max-w-3xl mx-auto ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                {lang === 'ar' ? 'نظرة شاملة على رؤيتنا ورسالتنا وإنجازاتنا' : 'A comprehensive overview of our vision, mission, and achievements'}
+              </p>
+            </div>
+
+            {/* Presentation Link */}
+            <div className="relative bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden p-12 md:p-16 text-center">
+              <div className="max-w-2xl mx-auto">
+                <div className="w-24 h-24 mx-auto mb-8 rounded-full bg-gradient-to-br from-primary to-accent-teal flex items-center justify-center shadow-2xl">
+                  <svg className="w-12 h-12 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+                  </svg>
+                </div>
+                <h3 className={`text-2xl md:text-3xl font-bold text-dark-blue mb-4 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  {lang === 'ar' ? 'عرض تقديمي تفاعلي' : 'Interactive Presentation'}
+                </h3>
+                <p className={`text-lg text-neutral-gray mb-8 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}>
+                  {lang === 'ar' ? 'شاهد عرضنا التقديمي الشامل الذي يتضمن جميع المعلومات والتفاصيل' : 'View our comprehensive presentation with all information and details'}
+                </p>
+                <a
+                  href="/presentation.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`inline-flex items-center gap-3 px-8 py-4 bg-gradient-to-r from-primary to-accent-teal text-white font-bold rounded-2xl shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105 ${lang === 'ar' ? 'font-arabic' : 'font-english'}`}
+                >
+                  <span>{lang === 'ar' ? 'افتح العرض التقديمي' : 'Open Presentation'}</span>
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                  </svg>
+                </a>
               </div>
             </div>
           </div>
@@ -2516,52 +2425,66 @@ const BuniahScrollPage = () => {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} className="p-8 space-y-5 max-h-[60vh] overflow-y-auto">
+            <form onSubmit={handleSubmit} className="p-8 space-y-5 max-h-[60vh] overflow-y-auto" noValidate>
               {/* Name */}
               <div>
-                <label className="block text-sm font-semibold text-dark-blue mb-2">
-                  {lang === 'ar' ? 'الاسم الكامل' : 'Full Name'} <span className="text-red-500">*</span>
+                <label htmlFor="form-name" className="block text-sm font-semibold text-dark-blue mb-2">
+                  {lang === 'ar' ? 'الاسم الكامل' : 'Full Name'} <span className="text-red-500" aria-label="required">*</span>
                 </label>
                 <input
+                  id="form-name"
                   type="text"
                   name="name"
                   value={formData.name}
                   onChange={handleInputChange}
                   required
+                  minLength={2}
+                  maxLength={100}
                   className="w-full px-4 py-3 rounded-xl border-2 border-neutral-gray/20 focus:border-primary focus:outline-none transition-colors duration-200"
                   placeholder={lang === 'ar' ? 'أدخل اسمك الكامل' : 'Enter your full name'}
+                  aria-required="true"
+                  aria-describedby="name-error"
                 />
               </div>
 
               {/* Email */}
               <div>
-                <label className="block text-sm font-semibold text-dark-blue mb-2">
-                  {lang === 'ar' ? 'البريد الإلكتروني' : 'Email'} <span className="text-red-500">*</span>
+                <label htmlFor="form-email" className="block text-sm font-semibold text-dark-blue mb-2">
+                  {lang === 'ar' ? 'البريد الإلكتروني' : 'Email'} <span className="text-red-500" aria-label="required">*</span>
                 </label>
                 <input
+                  id="form-email"
                   type="email"
                   name="email"
                   value={formData.email}
                   onChange={handleInputChange}
                   required
+                  autoComplete="email"
                   className="w-full px-4 py-3 rounded-xl border-2 border-neutral-gray/20 focus:border-primary focus:outline-none transition-colors duration-200"
                   placeholder={lang === 'ar' ? 'example@email.com' : 'example@email.com'}
+                  aria-required="true"
+                  aria-describedby="email-error"
                 />
               </div>
 
               {/* Phone */}
               <div>
-                <label className="block text-sm font-semibold text-dark-blue mb-2">
-                  {lang === 'ar' ? 'رقم الجوال' : 'Phone Number'} <span className="text-red-500">*</span>
+                <label htmlFor="form-phone" className="block text-sm font-semibold text-dark-blue mb-2">
+                  {lang === 'ar' ? 'رقم الجوال' : 'Phone Number'} <span className="text-red-500" aria-label="required">*</span>
                 </label>
                 <input
+                  id="form-phone"
                   type="tel"
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
                   required
+                  autoComplete="tel"
+                  pattern="[0-9\s\-\+\(\)]+"
                   className="w-full px-4 py-3 rounded-xl border-2 border-neutral-gray/20 focus:border-primary focus:outline-none transition-colors duration-200"
                   placeholder={lang === 'ar' ? '05xxxxxxxx' : '05xxxxxxxx'}
+                  aria-required="true"
+                  aria-describedby="phone-error"
                 />
               </div>
 
@@ -2606,17 +2529,23 @@ const BuniahScrollPage = () => {
 
               {/* Message */}
               <div>
-                <label className="block text-sm font-semibold text-dark-blue mb-2">
+                <label htmlFor="form-message" className="block text-sm font-semibold text-dark-blue mb-2">
                   {lang === 'ar' ? 'الرسالة' : 'Message'}
                 </label>
                 <textarea
+                  id="form-message"
                   name="message"
                   value={formData.message}
                   onChange={handleInputChange}
                   rows={4}
+                  maxLength={1000}
                   className="w-full px-4 py-3 rounded-xl border-2 border-neutral-gray/20 focus:border-primary focus:outline-none transition-colors duration-200 resize-none"
                   placeholder={lang === 'ar' ? 'اكتب رسالتك هنا...' : 'Write your message here...'}
+                  aria-describedby="message-help"
                 />
+                <p id="message-help" className="text-xs text-neutral-gray mt-1">
+                  {lang === 'ar' ? `عدد الأحرف: ${formData.message.length}/1000` : `Character count: ${formData.message.length}/1000`}
+                </p>
               </div>
 
               {/* Submit Button */}
@@ -2665,8 +2594,13 @@ const BuniahScrollPage = () => {
             {/* Header Image */}
             <div className="relative h-64 bg-gradient-to-br from-primary/10 to-accent-teal/10 overflow-hidden">
               <img
-                src={`/${t.news.items[selectedNews].image}`}
-                alt={t.news.items[selectedNews].title}
+                src={t.news.items[selectedNews].image.startsWith('/') ? t.news.items[selectedNews].image : `/${t.news.items[selectedNews].image}`}
+                alt={lang === 'ar' ? `صورة ${t.news.items[selectedNews].title}` : `${t.news.items[selectedNews].title} image`}
+                loading="lazy"
+                decoding="async"
+                onError={(e) => {
+                  (e.target as HTMLImageElement).style.display = 'none';
+                }}
                 className="w-full h-full object-contain p-12"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-white via-transparent to-transparent" />
